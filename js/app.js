@@ -898,7 +898,6 @@
       ['#comparativo', 0.68, { x: 0.37, y: 0.06, scale: 0.54, gait: 0.4, wing: 1, dim: 0.20, pulse: 0 }],
       ['#planos', 0.68, { x: -0.38, y: 0.06, scale: 0.52, gait: 0.4, wing: 1, dim: 0.17, pulse: 0 }],
       ['.creds', 0.68, { x: 0.38, y: 0.04, scale: 0.52, gait: 0.4, wing: 1, dim: 0.17, pulse: 0 }],
-      ['.says', 0.68, { x: -0.37, y: 0.04, scale: 0.54, gait: 0.4, wing: 1, dim: 0.17, pulse: 0 }],
       ['#faq', 0.68, { x: 0.37, y: 0.02, scale: 0.58, gait: 0.4, wing: 1, dim: 0.19, pulse: 0 }],
       ['#contato', 0.80, { x: 0.60, y: 0.10, scale: 0.88, gait: 0.2, wing: 1, dim: 0.95, pulse: 0 }]
     ];
@@ -1422,7 +1421,7 @@
      ======================================================= */
   function reveals() {
     var sel = '.sec__head, .dossie, .gallery, .dossie__foot, .vs__card, .vs__close, ' +
-              '.calc__intro, .calc__panel, .cred, .say, .faq__head, .faq__list, .end__inner, .foot__card';
+              '.calc__intro, .calc__panel, .cred, .faq__head, .faq__list, .end__inner, .foot__card';
     var nodes = $$(sel);
     if (!nodes.length) return;
     if (REDUCED || !('IntersectionObserver' in window)) return;
