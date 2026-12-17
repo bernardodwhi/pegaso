@@ -59,9 +59,8 @@ animais) e **Inter** (UI e dados); a hierarquia sobe por peso, não por tamanho.
 5. Comparativo `( SEM PÉGASO )` × `( COM PÉGASO )`
 6. Calculadora de valorização
 7. Credenciais `( 01 )`–`( 04 )`
-8. Depoimentos
-9. FAQ
-10. Encerramento + rodapé flutuante
+8. FAQ
+9. Encerramento + rodapé flutuante
 
 ## O Pégaso
 
