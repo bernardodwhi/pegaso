@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Tríplice apoio do Mangalarga Marchador em vídeo | Pégaso</title>
 <meta name="description" content="O Pégaso analisa o vídeo da marcha do seu Mangalarga Marchador e mostra, quadro a quadro, cada tríplice apoio. A medida fica na ficha do animal, no Olimpo.">
-<meta name="claude:search" content="Página do Pégaso, aplicativo de análise de marcha para o Mangalarga Marchador. No centro, um cavalo em três dimensões feito de pontos dourados marcha em câmera lenta e um triângulo de luz acende no chão sempre que três cascos apoiam: o tríplice apoio. A página segue com a passada lida quadro a quadro, como funciona em três passos, o que o relatório diz e o que não diz, a medida do corpo pela cabeça, o Olimpo com ficha de demonstração, as dúvidas e o fecho com o cavalo alado empinado.">
+<meta name="claude:search" content="Página do Pégaso, aplicativo de análise de marcha para o Mangalarga Marchador. Um cavalo desenhado em traço fino marcha sobre uma linha de terra quando a página rola; o casco em apoio acende em ouro e um triângulo de luz liga os três cascos no chão: o tríplice apoio. A página segue com a passada lida quadro a quadro, como funciona em três passos, o que o relatório diz e o que não diz, a medida do corpo pela cabeça, o Olimpo com ficha de demonstração, as dúvidas e o fecho, em que o cavalo salta e abre as asas.">
 <meta name="theme-color" content="#0B0D10">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' fill='%230B0D10'/%3E%3Cpath d='M7 23 L16 8 L25 23 Z' fill='none' stroke='%23E6C87A' stroke-width='1.6' stroke-linejoin='round'/%3E%3Ccircle cx='7' cy='23' r='2' fill='%23E6C87A'/%3E%3Ccircle cx='16' cy='8' r='2' fill='%23E6C87A'/%3E%3Ccircle cx='25' cy='23' r='2' fill='%23E6C87A'/%3E%3C/svg%3E">
 <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -16,7 +16,7 @@
 <body>
 <a class="salto" href="#conteudo">Pular para o conteúdo</a>
 
-<!-- O palco: um só cavalo atravessa as cenas. Os pontos saem num canvas; os apoios e as cotas, em outro. -->
+<!-- O palco: um só cavalo atravessa as cenas. O desenho do cavalo sai num canvas; a linha de terra, os apoios e as cotas, em outro. Na tela alta, a faixa do pé da tela fica por baixo dele. -->
 <div class="palco" id="palco" aria-hidden="true">
   <canvas id="pontos"></canvas>
   <canvas id="tracos"></canvas>
@@ -67,6 +67,7 @@
             <span class="legenda" id="legenda"><b>TRÍPLICE APOIO</b> &middot; três cascos no chão</span>
             <span class="contador" id="contador">QUADRO 01 DE 24</span>
           </p>
+          <canvas class="pauta" id="pauta" aria-hidden="true"></canvas>
           <div class="quadros__botoes">
             <button type="button" id="qAnterior">QUADRO ANTERIOR</button>
             <button type="button" id="qProximo">PRÓXIMO QUADRO</button>

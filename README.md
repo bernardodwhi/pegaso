@@ -24,7 +24,7 @@ Qualquer servidor estático serve.
 index.html          marcação e texto das sete seções
 css/styles.css      tokens, tipografia e todo o layout
 js/app.js           a página: cenas, rolagem, câmera, traços e botões
-js/nucleo.js        o cavalo: esqueleto, marcha, asas e pontos
+js/nucleo.js        o cavalo: esqueleto, marcha, salto, fios e penas
 js/atlas.js         a malha do corpo, pelas medidas do molde
 js/desenho2d.js     o mesmo desenho em Canvas 2D, para quando não há WebGL
 conferencia/        dois testes do ciclo de marcha (rodar com node)
@@ -50,29 +50,37 @@ Tipografia: Cormorant Garamond nos títulos, Inter no resto. Sem itálico.
 
 ## Seções
 
-1. Abertura: o Marchador de perfil, com os cascos em apoio acesos
+1. Abertura: o Marchador de perfil, em traço fino, com os cascos em apoio acesos
 2. A passada: o ciclo lido em 24 quadros, com os botões e a pauta dos quatro cascos
 3. Como funciona, em três passos
 4. O relatório: o que diz e o que não diz
 5. A medida do corpo, pela cabeça (cotas do molde)
 6. Olimpo, com a ficha de demonstração, e dúvidas
-7. Fecho, com o único convite da página
+7. Fecho, com o único convite da página; é onde o cavalo salta e abre as asas
 
 ## O cavalo
 
 É um só objeto, sempre na tela, construído em tempo de execução: uma malha pelas
 medidas de referência da raça (machos campeões nacionais, tese de Santiago, 2013,
-Escola de Veterinária da UFMG), amostrada em pontos dourados.
+Escola de Veterinária da UFMG). O desenho é em traço fino: o contorno do corpo sai da
+própria malha, e a crina, a cauda e as penas são fios. Ouro, só no casco em apoio e no
+triângulo do tríplice apoio. Na tela, o cavalo tem cerca de um terço da altura.
 
 ### A rolagem conduz a passada
 
-Rolar faz o cavalo marchar; parar de rolar o detém no quadro em que está. Ele anda
+Rolar faz o cavalo marchar; parar de rolar o detém no quadro em que está, depois de
+um embalo curto. Uma passada pede 20% da altura da janela em rolagem, entre 240 e
+320 px, e a cadência não passa de 2,6 passadas por segundo (limite do desenho, não
+medida). Ele anda
 sobre uma única linha de terra, com marcas que passam para trás. Cada casco em apoio
 acende e o casco no ar apaga; com três no chão, um triângulo de luz liga os três.
-Na seção da passada o ciclo desacelera e para num tríplice apoio.
+Com os controles da passada à vista, o ciclo desacelera e para num tríplice apoio.
 
-Em tela larga o palco ocupa a janela, atrás do texto. Em tela alta ou estreita ele é
-uma faixa no alto: alta nas cenas, baixa nas seções de texto corrido.
+Em tela larga o cavalo fica à direita do texto. Em tela alta ou estreita ele anda numa
+faixa ao pé da tela, com 36% da altura, e o texto corre por cima dela.
+
+As asas só aparecem no fecho, com o salto: ele para, recolhe, impulsiona e sai do
+chão. O texto do fecho fica preso enquanto isso acontece.
 
 ### O ciclo de marcha
 

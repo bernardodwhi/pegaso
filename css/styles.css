@@ -27,8 +27,8 @@ a { color: inherit; }
 .salto { position: absolute; left: -999px; top: 8px; z-index: 9; background: var(--cartao); padding: 8px 14px; }
 .salto:focus { left: 8px; }
 
-/* ---- o palco ---- */
-.palco { position: fixed; left: 0; right: 0; top: 0; height: var(--palco); z-index: 0; pointer-events: none; will-change: transform; }
+/* ---- o palco: cobre a janela, por cima do texto, e é transparente fora do desenho ---- */
+.palco { position: fixed; left: 0; right: 0; top: 0; height: var(--palco); z-index: 3; pointer-events: none; will-change: transform; }
 .palco canvas { position: absolute; inset: 0; width: 100%; height: 100%; display: block; }
 .veu { display: none; }
 .rodape .miolo { width: min(100% - 2 * var(--margem), 1180px); margin: 0 auto; }
@@ -37,8 +37,8 @@ a { color: inherit; }
 .topo {
   position: fixed; top: 0; left: 0; right: 0; z-index: 4;
   display: flex; justify-content: space-between; align-items: center; gap: 16px;
-  padding: 16px var(--margem);
-  background: linear-gradient(var(--fundo) 30%, rgba(11, 13, 16, 0));
+  padding: 14px var(--margem) 22px;
+  background: linear-gradient(var(--fundo) 64%, rgba(11, 13, 16, 0));
 }
 .topo__marca { display: flex; align-items: center; gap: 10px; text-decoration: none; font-size: 13px; letter-spacing: .22em; color: var(--texto); }
 .topo__marca svg { width: 22px; height: 22px; color: var(--champanhe); }
@@ -77,6 +77,11 @@ h1 strong, h2 strong { font-weight: 600; display: block; }
 .botao--ouro { border-color: var(--champanhe); background: var(--champanhe); color: #14110A; font-weight: 500; }
 .botao--ouro:hover { background: #F0D795; border-color: #F0D795; }
 
+/* o fecho é mais alto que a janela e o texto dele fica preso enquanto a cena passa: é quando o cavalo salta */
+.cena--fecho { display: block; min-height: 165vh; }
+.cena--fecho .cena__texto { position: sticky; top: 30vh; }
+@supports (height: 1svh) { .cena--fecho { min-height: 165svh; } .cena--fecho .cena__texto { top: 30svh; } }
+
 /* ---- a passada, quadro a quadro: o estado, o contador e os controles ---- */
 .quadros { margin-top: 1.6em; padding-top: 1.1em; border-top: 1px solid var(--linha); max-width: 33em; }
 .quadros__estado { margin: 0 0 1em; display: flex; justify-content: space-between; align-items: baseline; gap: 6px 18px; flex-wrap: wrap; font-size: 12px; letter-spacing: .14em; }
@@ -84,6 +89,7 @@ h1 strong, h2 strong { font-weight: 600; display: block; }
 .legenda b { font-weight: 500; letter-spacing: .16em; font-size: 12px; color: var(--texto); }
 .legenda.e-ouro b { color: var(--champanhe); }
 .contador { color: var(--texto-60); font-variant-numeric: tabular-nums; }
+.pauta { display: block; width: 100%; height: 88px; margin: 0 0 1.1em; }
 .quadros__botoes { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 1em; }
 .quadros__botoes button {
   font: inherit; font-size: 11.5px; letter-spacing: .14em; color: var(--texto); background: transparent;
@@ -142,27 +148,23 @@ h1 strong, h2 strong { font-weight: 600; display: block; }
 .rodape nav a:hover { color: var(--texto); }
 .rodape__base { margin-top: clamp(28px, 4vw, 48px); padding-top: 18px; border-top: 1px solid var(--linha); font-size: 11.5px; letter-spacing: .14em; color: var(--texto-60); }
 
-/* ---- tela estreita ou alta: o palco é a faixa de cima, opaca; o texto de cada cena começa no pé dela e,
-   ao rolar, passa por baixo. Um nunca fica sobre o outro. ---- */
+/* ---- tela estreita ou alta: o cavalo anda numa faixa ao pé da tela, opaca, com cerca de um terço da altura. O texto
+   de cada cena ocupa o resto e, ao rolar, passa por trás da faixa. Um nunca fica sobre o outro. ---- */
 @media (max-aspect-ratio: 23/20) {
-  :root { --palco: 62vh; }
-  @supports (height: 1svh) { :root { --palco: 62svh; } }
-  .palco { z-index: 2; background: var(--fundo); }
-  /* o véu acompanha o pé da faixa, que sobe nas seções corridas (a página move os dois) */
-  .veu { display: block; position: fixed; z-index: 2; left: 0; right: 0; top: 0; height: 54px; pointer-events: none; transform: translate3d(0, calc(var(--palco) - 1px), 0); background: linear-gradient(var(--fundo), rgba(11, 13, 16, .82) 34%, rgba(11, 13, 16, 0)); }
-  /* a primeira zona começa sob a faixa alta; nas outras a faixa cresce enquanto o texto da cena sobe até o pé dela */
-  .zona { padding-top: clamp(36px, 6vh, 90px); }
-  #zonaA { padding-top: calc(var(--palco) + 18px); }
+  :root { --faixa: 36vh; }
+  @supports (height: 1svh) { :root { --faixa: 36svh; } }
+  .veu { display: block; position: fixed; z-index: 2; left: 0; right: 0; bottom: 0; height: var(--faixa); pointer-events: none; background: var(--fundo); will-change: transform; }
+  .veu::before { content: ""; position: absolute; left: 0; right: 0; bottom: 100%; height: 48px; background: linear-gradient(rgba(11, 13, 16, 0), rgba(11, 13, 16, .86) 70%, var(--fundo)); }
   .corrida { display: block; min-height: 0; padding: clamp(44px, 9vw, 84px) 0; border-top: 1px solid var(--linha); }
-  .entre > .corrida:first-child { border-top: 0; padding-top: 18px; }
   .corrida .miolo { width: min(100% - 2 * var(--margem), 1180px); margin: 0 auto; }
-  .cena { display: block; min-height: 0; padding: 0 var(--margem) clamp(72px, 15vh, 190px); }
-  /* só o fecho precisa de altura própria: depois dele vem o rodapé, que é curto */
-  #zonaC .cena { min-height: calc(100vh - var(--palco) - 18px); }
-  @supports (height: 1svh) { #zonaC .cena { min-height: calc(100svh - var(--palco) - 18px); } }
-  /* na tela empilhada os controles da passada ficam logo abaixo da peça, antes do texto */
-  #passada .cena__texto { display: flex; flex-direction: column; }
-  #passada .quadros { order: -1; margin: 0 0 2em; padding-top: 0; border-top: 0; max-width: none; }
+  /* cada cena tem a altura da janela: o texto no alto, a faixa do cavalo embaixo */
+  .cena { display: block; min-height: 100vh; padding: calc(58px + clamp(18px, 4vh, 64px)) var(--margem) calc(var(--faixa) + 44px); }
+  .entre { padding-bottom: clamp(20px, 5vh, 70px); }
+  /* no fecho o cavalo salta e as asas sobem acima da faixa: o texto deixa esse espaço livre */
+  .cena--fecho { min-height: 160vh; padding-bottom: calc(var(--faixa) + 30vh); }
+  .cena--fecho .cena__texto { top: calc(58px + clamp(18px, 4vh, 64px)); }
+  @supports (height: 1svh) { .cena { min-height: 100svh; } .cena--fecho { min-height: 160svh; padding-bottom: calc(var(--faixa) + 30svh); } }
+  #passada .quadros { max-width: none; }
   .cena__texto { width: auto; }
   h1, h2 { font-size: clamp(30px, 5.2vw + 8px, 60px); }
   .topo__nav a:not(.topo__cta) { display: none; }
@@ -180,12 +182,11 @@ h1 strong, h2 strong { font-weight: 600; display: block; }
   .legenda { font-size: 17px; }
   .legenda b { font-size: 14px; }
   .quadros__botoes button { font-size: 13.5px; padding: 14px 20px; }
+  .pauta { height: 104px; }
   .topo__nav .topo__cta { font-size: 13px; }
   .dados dt, .selo { font-size: 12.5px; }
 }
 @media (max-aspect-ratio: 23/20) and (max-height: 660px) {
-  :root { --palco: 66vh; }
-  @supports (height: 1svh) { :root { --palco: 66svh; } }
   .topo { padding-top: 9px; padding-bottom: 8px; }
   .topo__nav .topo__cta { padding: 6px 12px; font-size: 11px; }
 }

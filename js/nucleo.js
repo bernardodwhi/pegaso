@@ -1,6 +1,6 @@
 /* Pégaso, estudo: o núcleo sem tela.
-   Monta o corpo do Mangalarga Marchador (atlas.js), move o esqueleto e devolve, a cada instante, a posição
-   e a normal de cada ponto de ouro: corpo, crina, topete, cauda e as duas asas de pena.
+   Monta o corpo do Mangalarga Marchador (atlas.js), move o esqueleto e devolve, a cada instante, a malha do corpo
+   (para o contorno) e os fios desenhados em linha: crina, topete, cauda e as penas das duas asas.
    Eixos do motor: x para o lado do animal, y para cima, z para a frente (cabeça). Centímetros. */
 import { construir, dentroDoTronco, foraDoTronco, OSSO, N_OSSOS, LADO2, J, CRINA_S, TOPETE_S, CAUDA_S, pesoEixo } from './atlas.js';
 
@@ -111,25 +111,32 @@ function alcance(P, alvo, v1, comp, sinal) {
   return [a1 - ang(v1), Math.atan2(alvo[1] - E[1], alvo[0] - E[0]) - ang(comp)];
 }
 
-/* Recolhidas ao empinar: giro de cada osso do anterior em relação ao tronco (graus): braço, antebraço, canela, dígito.
+/* Recolhidas no salto: giro de cada osso do anterior em relação ao tronco (graus): braço, antebraço, canela, dígito.
    O antebraço vai à frente, a canela dobra para baixo e para trás, o casco fecha. Uma perna um pouco mais alta que a outra. */
+/* O salto: quanto o corpo inclina (graus, em cada tempo), avança e sobe (cm), quanto a garupa baixa no recolher,
+   quanto os posteriores ficam para trás no ar e quanto a pinça aponta para baixo. */
+const SALTO = { inclina: [5, 14, -2], avanca: [20, 10], sobe: [7, 36], agacha: 16, atras: 34, ponta: 30 };
 const RECOLHE = [[-6, 52, -92, -128], [-1, 65, -76, -112]];
 
 function esqueleto(E, p) {
   const { th, ox, oy } = E;
-  const g = limite(p.passo ?? 1), r = limite(p.empina || 0), fase = (((p.fase || 0) % 1) + 1) % 1, t4 = fase * 2 * TAU;
-  const rf = suave(limite(r / 0.4));   // as dianteiras saem do chão logo no começo do empino
+  const g = limite(p.passo ?? 1), sl = limite(p.salto || 0), fase = (((p.fase || 0) % 1) + 1) % 1, t4 = fase * 2 * TAU;
+  // o salto, em três tempos: recolhe (a garupa baixa e os jarretes fecham), impulsiona (o corpo sobe à frente e as
+  // dianteiras dobram) e sai do chão, com os posteriores estendidos para trás
+  const sa = suave(limite(sl / 0.32)), sb = suave(limite((sl - 0.28) / 0.34)), sc = suave(limite((sl - 0.58) / 0.42));
+  const agacha = sa * (1 - sb), rf = suave(limite((sl - 0.24) / 0.3)), paira = sc * Math.sin((p.tempo || 0) * 1.25);
   const poe = (b, pai, giro) => {
     th[b] = th[pai] + giro; const c = Math.cos(th[pai]), s = Math.sin(th[pai]), x = PIVO[b][0] - PIVO[pai][0], y = PIVO[b][1] - PIVO[pai][1];
     ox[b] = ox[pai] + x * c - y * s; oy[b] = oy[pai] + x * s + y * c;
   };
   // o eixo: pelve, tronco, pescoço, cabeça
-  th[OSSO.PELVE] = (r * 44 + g * 0.5 * Math.sin(t4 + 0.4)) * grau;
-  ox[OSSO.PELVE] = J.quadril[0] + r * 3; oy[OSSO.PELVE] = J.quadril[1] - r * 9 - g * MARCHA.assenta + g * 0.7 * Math.sin(t4 + 1.2);
-  poe(OSSO.TRONCO, OSSO.PELVE, r * 5 * grau);
-  poe(OSSO.PESC1, OSSO.TRONCO, (-r * 19 + g * 1.4 * Math.sin(t4 + 2.2)) * grau);
-  poe(OSSO.PESC2, OSSO.PESC1, -r * 15 * grau);
-  poe(OSSO.CABECA, OSSO.PESC2, (-r * 17 + g * 1.2 * Math.sin(t4 + 2.9)) * grau);
+  th[OSSO.PELVE] = (SALTO.inclina[0] * sa + SALTO.inclina[1] * sb + SALTO.inclina[2] * sc + g * 0.5 * Math.sin(t4 + 0.4)) * grau;
+  ox[OSSO.PELVE] = J.quadril[0] - 5 * agacha + SALTO.avanca[0] * sb + SALTO.avanca[1] * sc;
+  oy[OSSO.PELVE] = J.quadril[1] - SALTO.agacha * agacha + SALTO.sobe[0] * sb + SALTO.sobe[1] * sc + 1.8 * paira - g * MARCHA.assenta + g * 0.7 * Math.sin(t4 + 1.2);
+  poe(OSSO.TRONCO, OSSO.PELVE, (2 * sa + 2 * sb) * grau);
+  poe(OSSO.PESC1, OSSO.TRONCO, (-4 * sa - 3 * sb + g * 1.4 * Math.sin(t4 + 2.2)) * grau);
+  poe(OSSO.PESC2, OSSO.PESC1, -3 * sb * grau);
+  poe(OSSO.CABECA, OSSO.PESC2, (-2 * sa - 4 * sb + g * 1.2 * Math.sin(t4 + 2.9)) * grau);
   const mundo = (b, q) => { const c = Math.cos(th[b]), s = Math.sin(th[b]), x = q[0] - PIVO[b][0], y = q[1] - PIVO[b][1]; return [ox[b] + x * c - y * s, oy[b] + x * s + y * c]; };
   const cadeia = (b0, P, a, v1, v2, v3) => {   // põe os quatro ossos de um membro a partir dos giros
     th[b0] = a[0]; ox[b0] = P[0]; oy[b0] = P[1];
@@ -148,23 +155,26 @@ function esqueleto(E, p) {
       const [a1, a2] = alcance(P, bol, A1, comp, -1);
       const T = th[OSSO.TRONCO], R = RECOLHE[lado], b0 = OSSO.A_BRACO + lado * LADO2;
       cadeia(b0, P, [mistura(a1, T + R[0] * grau, rf), mistura(a2, T + R[1] * grau, rf), mistura(a2 - dobra, T + R[2] * grau, rf), mistura(dig, T + R[3] * grau, rf)], A1, A2, A3);
-      const q = gira(A4, th[b0 + 3]); E.sola[lado * 2] = ox[b0 + 3] + q[0]; E.sola[lado * 2 + 1] = oy[b0 + 3] + q[1]; E.voo[lado] = ar;
+      const q = gira(A4, th[b0 + 3]); E.sola[lado * 2] = ox[b0 + 3] + q[0]; E.sola[lado * 2 + 1] = oy[b0 + 3] + q[1]; E.voo[lado] = rf > 0.02 ? 1 : ar;
     }
-    // posterior: o casco fica no chão também ao empinar, com soldra e jarrete mais fechados
+    // posterior: no recolher o casco fica no chão, com soldra e jarrete mais fechados; no ar, a perna estende para trás
     {
       const u = (((fase - MARCHA.fases['p' + lado]) % 1) + 1) % 1, [av, alt, s, ar, sai] = pata(u, MARCHA.apoioP, MARCHA.avanco * MARCHA.apoioP * g, MARCHA.erguerP * g);
-      const dig = (-22 * sai - 30 * Math.sin(Math.PI * Math.pow(s, 0.7)) * ar) * grau * g, dobra = 24 * grau * Math.sin(Math.PI * Math.pow(s, 0.9)) * ar * g + r * 12 * grau;
-      const pinca = [J.soloP[0] + 5 + av + r * (lado ? -3 : 8) + PINCA, J.soloP[1] + alt], q4 = gira([P4[0] + PINCA, P4[1]], dig), bol = [pinca[0] - q4[0], pinca[1] - q4[1]];
+      const dig = (-22 * sai - 30 * Math.sin(Math.PI * Math.pow(s, 0.7)) * ar) * grau * g - SALTO.ponta * sc * grau, dobra = 24 * grau * Math.sin(Math.PI * Math.pow(s, 0.9)) * ar * g + 14 * agacha * grau;
+      const pinca = [J.soloP[0] + 5 + av + sa * (lado ? -5 : 7) - SALTO.atras * sc + PINCA, J.soloP[1] + alt], q4 = gira([P4[0] + PINCA, P4[1]], dig), bol = [pinca[0] - q4[0], pinca[1] - q4[1]];
       const P = [ox[OSSO.PELVE], oy[OSSO.PELVE]], comp = [P2[0] + gira(P3, dobra)[0], P2[1] + gira(P3, dobra)[1]];
       const [a1, a2] = alcance(P, bol, P1, comp, 1), b0 = OSSO.P_COXA + lado * LADO2;
       cadeia(b0, P, [a1, a2, a2 + dobra, dig], P1, P2, P3);
-      const q = gira(P4, th[b0 + 3]); E.sola[4 + lado * 2] = ox[b0 + 3] + q[0]; E.sola[5 + lado * 2] = oy[b0 + 3] + q[1]; E.voo[2 + lado] = ar;
+      const q = gira(P4, th[b0 + 3]); E.sola[4 + lado * 2] = ox[b0 + 3] + q[0]; E.sola[5 + lado * 2] = oy[b0 + 3] + q[1]; E.voo[2 + lado] = sc > 0.02 ? 1 : ar;
     }
   }
 }
 
 export function criar(op = {}) {
-  const nCorpo = op.nCorpo ?? 24000, nSela = op.nSela ?? 0, nPele = nCorpo + nSela, nAsa = op.nAsa ?? 13000, nCrina = op.nCrina ?? 1700, nTopete = op.nTopete ?? 260, nCauda = op.nCauda ?? 2600;
+  // o corpo não leva mais pontos (nCorpo fica para provas). Fios: [quantos, pontos em cada um]. Penas: pontos por linha.
+  const nCorpo = op.nCorpo ?? 0, nSela = 0, nPele = nCorpo;
+  const FIOS = { crina: [96, 8], topete: [14, 5], cauda: [34, 12], ...(op.fios || {}) }, PP = op.passosPena ?? 9;
+  const nCrina = FIOS.crina[0] * FIOS.crina[1], nTopete = FIOS.topete[0] * FIOS.topete[1], nCauda = FIOS.cauda[0] * FIOS.cauda[1];
   const rnd = sorteio(op.semente ?? 20261229);
   const m = construir(), idx = m.idx, nT = idx.length / 3;
   // vértices extras, sem triângulo: raízes da crina e do topete, o sabugo da cauda e as raízes das asas
@@ -194,11 +204,28 @@ export function criar(op = {}) {
   const sorteia = (ac, tot) => { const r = rnd() * tot; let lo = 0, hi = nT - 1; while (lo < hi) { const md = (lo + hi) >> 1; if (ac[md] < r) lo = md + 1; else hi = md; } return lo; };
 
   const penas = penasDaAsa();
-  const pesoPena = penas.map((p) => p.comp * p.larg * (p.camada === 0 ? 1 : 1.5));
-  const somaPena = pesoPena.reduce((a, b) => a + b, 0);
+  // cada pena é desenhada em linhas: as grandes, a haste e as duas bordas; as coberteiras, as bordas; as menores, um risco
+  const tracoDaPena = (p) => (p.camada === 0 ? [[0, PP], [-1, PP], [1, PP]] : p.camada === 3 ? [[0, 3]] : [[1, PP]]);
+  const nAsa = penas.reduce((n, p) => n + tracoDaPena(p).reduce((a, t) => a + t[1], 0), 0);
+  // por vértice da malha: de que casco ele é (a ordem de E.voo) e quanto do contorno aparece nele (a espádua e a
+  // coxa, por dentro do tronco, não levam traço)
+  const vCasco = new Int8Array(nV).fill(-1), vFora = new Float32Array(nV).fill(1);
+  for (let t = 0; t < nT; t++) for (let q = 0; q < 3; q++) {
+    const v = idx[t * 3 + q], pt = m.parte[t];
+    if (pt === 'casco') for (const lado of [0, 1]) { if (oa[v] === OSSO.A_DIGITO + lado * LADO2) vCasco[v] = lado; if (oa[v] === OSSO.P_DIGITO + lado * LADO2) vCasco[v] = 2 + lado; }
+    else if (pt === 'anterior' || pt === 'posterior') vFora[v] = suave(limite((foraDoTronco(rep[v * 3], rep[v * 3 + 1], rep[v * 3 + 2]) - 1.06) / 0.3));
+  }
+  // por triângulo: o grupo (para o desenho em 2D pintar de trás para a frente) e o casco
+  const GRUPOS = ['tronco', 'cabeca', 'orelha+', 'orelha-', 'anterior+', 'anterior-', 'posterior+', 'posterior-'];
+  const triGrupo = new Uint8Array(nT), triCasco = new Int8Array(nT).fill(-1);
+  for (let t = 0; t < nT; t++) {
+    const v = idx[t * 3]; let pt = m.parte[t];
+    if (pt === 'casco') { triCasco[t] = vCasco[v]; pt = vCasco[v] < 2 ? 'anterior' : 'posterior'; }
+    triGrupo[t] = Math.max(0, GRUPOS.indexOf(pt === 'tronco' || pt === 'cabeca' ? pt : pt + (rep[v * 3 + 2] + rep[idx[t * 3 + 1] * 3 + 2] + rep[idx[t * 3 + 2] * 3 + 2] >= 0 ? '+' : '-')));
+  }
   const nFio = nCrina + nTopete + nCauda, N = nPele + nFio + nAsa * 2;
   const E = {
-    malha: { idx, nV, nMalha: m.nV }, penas, N, nCorpo, nSela, nPele, nCrina, nTopete, nCauda, nAsa, rep, oa, ob, wb, vCrina, vTopete, vSabugo, vAsa, NC, NTp,
+    malha: { idx, nV, nMalha: m.nV, triGrupo, triCasco, GRUPOS }, penas, vCasco, vFora, vOuro: new Float32Array(nV), N, nCorpo, nSela, nPele, nCrina, nTopete, nCauda, nAsa, rep, oa, ob, wb, vCrina, vTopete, vSabugo, vAsa, NC, NTp,
     sola: new Float32Array(8), voo: new Float32Array(4), th: new Float32Array(N_OSSOS), ox: new Float32Array(N_OSSOS), oy: new Float32Array(N_OSSOS),
     pos: new Float32Array(N * 3), nor: new Float32Array(N * 3),
     tam: new Float32Array(N), tipo: new Float32Array(N), luz: new Float32Array(N), luz0: new Float32Array(N),
@@ -235,41 +262,48 @@ export function criar(op = {}) {
     E.ex[i] = (rnd() - 0.5) * 0.9; E.sem[i] = rnd(); E.tipo[i] = 0;
     E.tam[i] = 0.8 + rnd() * 0.8; E.luz[i] = 0.75 + rnd() * 0.5;
   }
-  // fios: tri guarda a raiz (crina e topete: posição ao longo da linha; cauda: o sabugo), b0 a fração até a raiz seguinte
-  const fio = (n, tipo, raizes) => {
-    for (let k = 0; k < n; k++, i++) {
-      const f = rnd() * (raizes - 1), kq = Math.min(raizes - 2, Math.floor(f)); E.tri[i] = Math.max(0, kq); E.b0[i] = raizes > 1 ? f - kq : 0;
-      E.ex[i] = Math.pow(rnd(), tipo === 2 ? 0.6 : 0.8); E.ey[i] = rnd() * 2 - 1; E.b1[i] = rnd() * 2 - 1; E.sem[i] = rnd(); E.tipo[i] = tipo;
-      E.tam[i] = 0.65 + rnd() * 0.7; E.luz[i] = (tipo === 2 ? 0.5 : 0.55) + rnd() * 0.4;
+  // fios: tri guarda a raiz (crina e topete: posição ao longo da linha; cauda: o sabugo), b0 a fração até a raiz
+  // seguinte, ex a posição ao longo do fio, da raiz (0) à ponta (1). linhas: os pares de pontos ligados por um traço.
+  const linhas = [], faixas = {};
+  const fio = ([nF, passos], tipo, raizes) => {
+    for (let j = 0; j < nF; j++) {
+      const f = rnd() * (raizes - 1), kq = Math.max(0, Math.min(raizes - 2, Math.floor(f))), lado = rnd() * 2 - 1, larg = rnd() * 2 - 1, s = rnd(), l = (tipo === 2 ? 0.26 : 0.42) + rnd() * 0.4;
+      for (let k = 0; k < passos; k++, i++) {
+        const r = k / (passos - 1);
+        E.tri[i] = kq; E.b0[i] = raizes > 1 ? f - kq : 0; E.ex[i] = r; E.ey[i] = lado; E.b1[i] = larg; E.sem[i] = s; E.tipo[i] = tipo; E.tam[i] = 1;
+        E.luz[i] = l * (1 - 0.55 * r * r);
+        if (k) linhas.push(i - 1, i);
+      }
     }
   };
-  fio(nCrina, 1, NC); fio(nTopete, 4, NTp); fio(nCauda, 2, 1);
+  fio(FIOS.crina, 1, NC); fio(FIOS.topete, 4, NTp); fio(FIOS.cauda, 2, 1);
+  faixas.fios = [0, linhas.length];
   for (const lado of [1, -1]) {
-    for (let k = 0; k < nAsa; k++, i++) {
-      let r = rnd() * somaPena, j = 0; while (j < penas.length - 1 && (r -= pesoPena[j]) > 0) j++;
-      const p = penas[j]; E.pena[i] = j; E.lado[i] = lado; E.tipo[i] = 3;
-      const s = rnd(); let v;
-      if (p.camada >= 2) v = rnd() * 2 - 1;
-      else if (s < 0.15) v = (rnd() - 0.5) * 0.08;                // a haste
-      else if (s < 0.27) v = (rnd() < 0.5 ? -1 : 1) * (0.94 + rnd() * 0.06); // a borda
-      else v = rnd() * 2 - 1;
-      E.ex[i] = 0.03 + 0.97 * Math.pow(rnd(), 0.85); E.ey[i] = v; E.sem[i] = rnd();
-      E.tam[i] = (Math.abs(v) < 0.05 ? 0.95 : 0.7) + rnd() * 0.6; E.luz[i] = 0.7 + rnd() * 0.5;
-    }
+    const ini = linhas.length;
+    penas.forEach((p, j) => {
+      for (const [v, passos] of tracoDaPena(p)) for (let k = 0; k < passos; k++, i++) {
+        E.pena[i] = j; E.lado[i] = lado; E.tipo[i] = 3; E.ex[i] = 0.03 + 0.97 * k / (passos - 1); E.ey[i] = v; E.sem[i] = 0.5; E.tam[i] = 1;
+        E.luz[i] = p.camada === 0 ? (v === 0 ? 0.3 : 0.7) : p.camada === 1 ? 0.34 : p.camada === 2 ? 0.26 : 0.24;
+        if (k) linhas.push(i - 1, i);
+      }
+    });
+    faixas[lado === 1 ? 'asaE' : 'asaD'] = [ini, linhas.length];
   }
+  E.linhas = Uint16Array.from(linhas); E.faixas = faixas;
   E.luz0.set(E.luz);
   return E;
 }
 
 /* Posiciona tudo no instante dado.
-   p.fase: fase da marcha, 0 a 1. p.passo: 1 marchando, 0 parado. p.empina: 0 a 1.
+   p.fase: fase da marcha, 0 a 1. p.passo: 1 marchando, 0 parado. p.salto: 0 no chão, 1 no ar, de 0 a 1 o salto inteiro.
    p.ergue: 0 asa deitada no flanco, 1 erguida. p.asa: 0 leque fechado, 1 aberto. p.batida: fase da batida de asa, em radianos.
    p.forca: amplitude da batida, 0 a 1. p.tempo: segundos, para o balanço da crina e da cauda.
    p.asaLuz: 0 sem asas, 1 com elas. p.sela: 1 acende os pontos a mais do pescoço, para a vista de quem monta.
-   p.cascos: 0 a 1; com 1, o casco em apoio acende e o casco no ar apaga. */
+   p.cascos: 0 a 1; com 1, o casco em apoio acende (E.vOuro) e o casco no ar apaga. */
 export function posar(E, p) {
   const { malha, V, VN, rep, oa, ob, wb, th, ox, oy } = E, { idx, nV, nMalha } = malha;
   esqueleto(E, p);
+  { const c = limite(p.cascos || 0), vc = E.vCasco, vo = E.vOuro; for (let v = 0; v < nV; v++) if (vc[v] >= 0) vo[v] = E.voo[vc[v]] ? 0 : c; }
   // 1. vértices: cada um segue dois ossos, no plano do perfil; a largura não muda
   const co = E._co || (E._co = new Float32Array(N_OSSOS)), si = E._si || (E._si = new Float32Array(N_OSSOS));
   for (let b = 0; b < N_OSSOS; b++) { co[b] = Math.cos(th[b]); si[b] = Math.sin(th[b]); }
@@ -323,10 +357,10 @@ export function posar(E, p) {
       px = V[sab] + lado * gros * 0.8 + onda; py = V[sab + 1] + vai[1] - Math.abs(b1[i]) * r * 2; pz = V[sab + 2] + vai[0] + b1[i] * gros * 0.55 - g * 5 * r * r;
       nx = lado * 0.7; ny = 0.35; nz = -0.6;
     } else if (tp === 1) {
-      // crina: cai para um lado do pescoço, mais longa no meio
+      // crina: cai para o lado direito do pescoço, o que a câmera vê; mais longa no meio
       const a = (E.vCrina + tri[i]) * 3, b = a + 3, f = b0[i];
       const comp = (15 + 11 * s) * (0.75 + 0.25 * Math.sin(Math.PI * (tri[i] + f) / (E.NC - 1)));
-      const cai = lado > -0.56 ? 1 : -1, onda = Math.sin(tempo * 3.1 - r * 2.2 + s * TAU) * (0.5 + 1.6 * g) * r;
+      const cai = lado > -0.56 ? -1 : 1, onda = Math.sin(tempo * 3.1 - r * 2.2 + s * TAU) * (0.5 + 1.6 * g) * r;
       px = mistura(V[a], V[b], f) + cai * (2.2 + 5.6 * Math.pow(r, 0.7)) + onda; py = mistura(V[a + 1], V[b + 1], f) + 3.5 * (1 - r) - comp * Math.pow(r, 1.25); pz = mistura(V[a + 2], V[b + 2], f) - r * (3 + 4 * s) - g * 3 * r;
       nx = cai * 0.8; ny = 0.5; nz = -0.2;
     } else {
