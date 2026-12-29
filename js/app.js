@@ -3,10 +3,11 @@
    no triângulo que liga três cascos no chão. Ele tem cerca de um terço da altura da tela e anda sobre uma linha de
    terra única. A rolagem conduz a passada: rolar faz marchar, parar detém o cavalo no quadro em que está, depois de
    um embalo curto. Com os controles da passada à vista, o ciclo para num tríplice apoio e pode ser lido quadro a
-   quadro. Depois ele para de perfil, com as cotas do molde. Só no fecho ele salta e as asas abrem.
+   quadro. Depois ele para de perfil, com as cotas do molde. Na chegada do Olimpo ele deixa a marcha, corre, salta
+   e ganha asas; alado, pousa e acompanha a ficha; no fecho levanta voo, vira raio e depois constelação.
    Em tela larga o cavalo fica à direita do texto. Em tela alta ou estreita ele anda numa faixa ao pé da tela e o
    texto corre por cima dela. Com WebGL, o contorno sai da malha; sem ele, o mesmo desenho sai parado em Canvas 2D. */
-import { criar, posar, rotacao, apoios, MARCHA, DISTANCIA } from './nucleo.js';
+import { criar, posar, rotacao, apoios, MARCHA, GALOPE, DISTANCIA } from './nucleo.js';
 import { desenhar } from './desenho2d.js';
 
 const grau = Math.PI / 180;
@@ -22,15 +23,21 @@ const empilhada = () => innerWidth / innerHeight < 1.15;   // a mesma medida est
 /* ---- as cenas ----
    guinada e arfagem em graus; alvo: para onde a câmera olha; D: distância da câmera ao alvo, em cm.
    apoio: 1 desenha a linha de terra e acende os cascos em apoio. medida: 1 na cena das cotas.
-   alto: 1 na cena em que o conjunto pode subir acima da faixa do cavalo (o salto, com as asas). */
-const ANDA = { passo: 1, salto: 0, asa: 0, ergue: 0, forca: 0, asaLuz: 0, cascos: 1 };
+   alto: 1 na cena em que o conjunto pode subir acima da faixa do cavalo (as asas abertas), até logo abaixo do texto.
+   corre: na chegada desta cena ele marcha, corre, salta e ganha asas. pousa: na chegada ele desce, fecha as asas e
+   volta a marchar. preso: a cena é mais alta que a janela, o texto fica preso e a mudança acontece enquanto ela
+   passa. final: nessa passagem o cavalo alado vira raio e depois constelação. */
+const ANDA = { passo: 1, galope: 0, salto: 0, asa: 0, ergue: 0, forca: 0, asaLuz: 0, cascos: 1 };
+const VOA = { passo: 0, galope: 0, salto: 1, asa: 1, ergue: 1, forca: 0.8, asaLuz: 1, cascos: 0 };
+const ALADO = { ...ANDA, asaLuz: 1, ergue: 0.42, asa: 0.2 };   // em marcha, com as asas recolhidas sobre o dorso
 const chao = { guinada: 84, arfagem: 12, alvo: [0, 80, 2], D: DISTANCIA, pose: ANDA, apoio: 1 };
 const DEF = {
   heroi: chao,
   passada: chao,
   medida: { guinada: 90, arfagem: 0, alvo: [0, 96, 6], D: 2400, pose: { ...ANDA, passo: 0, cascos: 0 }, medida: 1 },
-  olimpo: chao,
-  fecho: { ...chao, guinada: 80, pose: { passo: 0, salto: 1, asa: 1, ergue: 1, forca: 0.8, asaLuz: 1, cascos: 0 }, alto: 1 },
+  olimpo: { ...chao, guinada: 80, pose: VOA, alto: 1, corre: 1 },
+  ficha: { ...chao, pose: ALADO, pousa: 1 },
+  fecho: { ...chao, guinada: 80, pose: VOA, alto: 1, preso: 1, final: 1 },
 };
 const secoes = [...document.querySelectorAll('[data-cena]')];
 const CENAS = secoes.map((s) => ({ nome: s.dataset.cena, ...DEF[s.dataset.cena] }));
@@ -94,7 +101,7 @@ function medirCenas() {
   // a cena está no lugar quando a seção chega ao topo; se ela é mais alta que a janela, quando o fim dela chega ao pé
   ancoras = secoes.map((s) => { const r = s.getBoundingClientRect(); return Math.max(0, r.top + y, r.bottom + y - innerHeight); });
   // a cena do salto é mais alta que a janela e o texto dela fica preso: o salto acontece enquanto ela passa
-  inicios = secoes.map((s, i) => (CENAS[i].alto ? s.getBoundingClientRect().top + y : ancoras[i] - 0.95 * innerHeight));
+  inicios = secoes.map((s, i) => (CENAS[i].preso ? s.getBoundingClientRect().top + y : ancoras[i] - 0.95 * innerHeight));
   FAIXA = emp && veu ? veu.offsetHeight : 0;
   // o chão, o tamanho do cavalo (do chão à orelha) e o espaço em volta dele
   GEO = emp
@@ -103,11 +110,13 @@ function medirCenas() {
   GEO.s = Math.min(GEO.alvo / ALTURA, GEO.largura / CENAS[0].larg);
   CENAS.forEach((c, i) => {
     let teto = GEO.teto;
-    // no salto o conjunto sobe acima da faixa: até logo abaixo do texto da cena, medido com ela no lugar
+    // com as asas abertas o conjunto sobe acima da faixa: até logo abaixo do texto da cena, medido com ela no lugar
     if (c.alto && emp) {
-      const texto = secoes[i].querySelector('.cena__texto'), preso = parseFloat(getComputedStyle(texto).top) || 0, pe = parseFloat(getComputedStyle(secoes[i]).paddingBottom) || 0;
-      teto = Math.max(topoPx + 8, Math.min(preso + texto.offsetHeight, innerHeight - pe) + 14);
+      const texto = secoes[i].querySelector('.cena__texto'), est = getComputedStyle(texto);
+      const cima = est.position === 'sticky' ? parseFloat(est.top) || 0 : texto.getBoundingClientRect().top - secoes[i].getBoundingClientRect().top;
+      teto = Math.max(topoPx + 8, Math.min(cima + texto.offsetHeight + 14, GEO.chaoY - 0.36 * (GEO.chaoY - topoPx)));   // nunca menos de 36% da altura livre para o conjunto
     }
+    c.teto = teto;
     c.s = Math.min(GEO.s, GEO.largura / c.larg, (GEO.chaoY - teto) / c.acima, c.abaixo > 1 ? (GEO.fundo - GEO.chaoY) / c.abaixo : 1e9);
   });
 }
@@ -123,7 +132,7 @@ function progresso() {
 }
 function cenaAtual(u) {
   const i = Math.min(CENAS.length - 2, Math.floor(u));
-  return { i, k: limite((u - i - 0.12) / 0.76) };
+  return { i, k: limite((u - i - 0.12) / 0.76), r: limite(u - i) };
 }
 /* quanto os controles da passada estão à vista, de 0 a 1: é com eles no meio da área de leitura que o ciclo
    desacelera e para num tríplice apoio */
@@ -137,13 +146,15 @@ function foco() {
   const inteiro = FAIXA > 0 && r.height < vao ? limite(1 - fora / (0.1 * vao)) : 0;
   return suave(Math.max(centrado, inteiro));
 }
-/* o rodapé, quando chega, empurra o palco e a faixa para cima: o cavalo sai da tela com o fim da página */
+/* o rodapé, quando chega, empurra o palco e a faixa para cima: o desenho sai da tela com o fim da página, e o texto
+   preso do fecho sobe junto, para a constelação não passar por cima dele */
+const textoPreso = document.querySelector('.cena--fecho .cena__texto');
 let empurrado = 0;
 function empurrar() {
   const d = Math.min(0, Math.round(rodape.getBoundingClientRect().top - innerHeight));
   if (d === empurrado) return;
   empurrado = d; const t = d ? `translate3d(0,${d}px,0)` : '';
-  palco.style.transform = t; if (veu) veu.style.transform = t;
+  palco.style.transform = t; if (veu) veu.style.transform = t; if (textoPreso) textoPreso.style.transform = t;
 }
 
 /* ---- giro com o ponteiro: de leve, só onde há ponteiro ---- */
@@ -160,8 +171,11 @@ function vista(j) {
   return { C, F: s * C.D, cx: GEO.meioX - C.dx * s, cy: GEO.chaoY + C.gy * s };
 }
 function camara(c, t) {
-  const A = vista(c.i), B = vista(c.i + 1), k = suave(c.k), geo = (a, b) => a * Math.pow(b / a, k);
-  const medida = mistura(A.C.medida || 0, B.C.medida || 0, k), apoio = mistura(A.C.apoio || 0, B.C.apoio || 0, k);
+  // no fecho a vista muda logo no começo da passagem, junto com as asas que abrem; o resto dela é do raio e da constelação
+  const A = vista(c.i), B = vista(c.i + 1), k = B.C.final ? suave(limite(c.r / 0.2)) : suave(c.k), geo = (a, b) => a * Math.pow(b / a, k);
+  const medida = mistura(A.C.medida || 0, B.C.medida || 0, k), meta = B.C.final ? c.r : 0;
+  // a linha de terra volta logo que ele sai da medida para correr, e some quando o raio cai
+  const apoio = (B.C.corre ? Math.max(mistura(A.C.apoio || 0, 1, k), 0.55 + 0.45 * limite((c.r - 0.02) / 0.1)) : mistura(A.C.apoio || 0, B.C.apoio || 0, k)) * (1 - suave(limite((meta - 0.5) / 0.12)));
   const D = geo(A.C.D, B.C.D), s = geo(A.F, B.F) / D;
   const solto = 1 - 0.8 * medida;   // na cena de medida a vista quase não gira com o ponteiro
   const R = giroDaVista((mistura(A.C.guinada, B.C.guinada, k) + giro.x * 5 * solto) * grau, (mistura(A.C.arfagem, B.C.arfagem, k) + giro.y * 2 * solto) * grau);
@@ -169,7 +183,7 @@ function camara(c, t) {
     R, alvo: A.C.alvo.map((v, q) => mistura(v, B.C.alvo[q], k)), D, s, cx: mistura(A.cx, B.cx, k), cy: mistura(A.cy, B.cy, k),
     perto: Math.max(6, D - 460), longe: D + 760, emp: GEO.emp,
     // cotas e apoios só aparecem com a cena quase no lugar
-    cotas: suave(limite((medida - 0.86) / 0.14)), apoio: suave(limite((apoio - 0.55) / 0.45)), foco: foco(),
+    cotas: suave(limite((medida - 0.86) / 0.14)), apoio: suave(limite((apoio - 0.55) / 0.45)), foco: foco(), meta, teto: B.C.teto ?? GEO.teto,
   };
 }
 /* A rolagem conduz a passada: o que foi rolado vira passada a pagar, e nada do que foi rolado se perde até TETO
@@ -183,14 +197,27 @@ let fasePassada = faseDoQuadro(QUADRO_TRIPLICE), tAntes = null, yAntes = scrollY
 const pxPorPassada = () => limite(innerHeight * 0.2, 240, 320);
 function pose(c, t) {
   const A = CENAS[c.i], B = CENAS[c.i + 1], k = suave(c.k), sv = (a, b) => suave(limite((c.k - a) / (b - a)));
+  const r = c.r, sr = (a, b) => suave(limite((r - a) / (b - a)));   // r: a passagem inteira, de uma cena no lugar à outra
   const p = {};
   for (const n in A.pose) p[n] = mistura(A.pose[n], B.pose[n], k);
   // antes de ser medido ele marcha inteiro até a cena chegar, e só então para
-  if (B.pose.passo < A.pose.passo && !(B.pose.salto > A.pose.salto)) p.passo = A.pose.passo * (1 - sv(0.5, 0.92));
-  // o salto: ele para, recolhe, impulsiona e sai do chão; as asas aparecem no impulso e abrem no ar
-  if (B.pose.salto > A.pose.salto) {
-    p.passo = A.pose.passo * (1 - sv(0, 0.16)); p.cascos = A.pose.cascos * (1 - sv(0.08, 0.24)); p.salto = limite((c.k - 0.16) / 0.7);
-    p.asaLuz = sv(0.5, 0.64); p.ergue = sv(0.5, 0.8); p.asa = sv(0.62, 0.96); p.forca = B.pose.forca * sv(0.86, 1);
+  if (B.medida) p.passo = A.pose.passo * (1 - sv(0.5, 0.92));
+  // ato 1, a chegada do Olimpo: ele sai da medida em marcha, passa à corrida, salta sem parar e ganha asas no ar.
+  // As asas só terminam de abrir com a cena no lugar, quando o texto já subiu.
+  if (B.corre) {
+    p.passo = sr(0.03, 0.13) * (1 - sr(0.7, 0.8)); p.galope = sr(0.2, 0.38); p.cascos = sr(0.05, 0.15) * (1 - sr(0.66, 0.72));
+    p.salto = limite((r - 0.66) / 0.22);
+    p.asaLuz = sr(0.76, 0.82); p.ergue = sr(0.8, 0.95); p.asa = sr(0.84, 1); p.forca = B.pose.forca * sr(0.95, 1);
+  }
+  // ato 2, a chegada da ficha: ele desce, fecha as asas no flanco e volta a marchar, antes de a ficha subir até ele
+  if (B.pousa) {
+    p.forca = A.pose.forca * (1 - sr(0, 0.08)); p.asa = mistura(1, B.pose.asa, sr(0.05, 0.26)); p.ergue = mistura(1, B.pose.ergue, sr(0.1, 0.3)); p.asaLuz = 1;
+    p.salto = 1 - limite((r - 0.04) / 0.2); p.passo = sr(0.24, 0.36); p.cascos = sr(0.3, 0.42); p.galope = 0;
+  }
+  // o fecho: ele para, abre as asas e sai do chão; o resto da passagem é do raio e da constelação
+  if (B.final) {
+    p.passo = 1 - sr(0, 0.06); p.cascos = 1 - sr(0.02, 0.07); p.salto = limite((r - 0.04) / 0.2); p.galope = 0;
+    p.asaLuz = 1; p.ergue = mistura(A.pose.ergue, 1, sr(0.05, 0.18)); p.asa = mistura(A.pose.asa, 1, sr(0.09, 0.24)); p.forca = B.pose.forca * sr(0.2, 0.27);
   }
   const f = foco();
   if (estatico) { fasePassada = faseDoQuadro(f > 0.5 ? passada.k : QUADRO_TRIPLICE); return { ...p, fase: fasePassada, batida: 0.9, tempo: 1.26 }; }
@@ -203,7 +230,8 @@ function pose(c, t) {
     if (passada.pausa) { let e = faseDoQuadro(passada.k) - fasePassada; e -= Math.round(e); d += e * Math.min(1, dt * 6) * f; }
     else d += dt / 6 * f;
   }
-  fasePassada = (((fasePassada + d) % 1) + 1) % 1; andado += d * MARCHA.avanco * (p.passo ?? 1);
+  d *= 1 + 0.3 * (p.galope || 0);   // na corrida a cadência sobe um pouco, e o chão passa bem mais depressa
+  fasePassada = (((fasePassada + d) % 1) + 1) % 1; andado += d * mistura(MARCHA.avanco, GALOPE.avanco, p.galope || 0) * Math.max(p.passo ?? 1, limite(((p.salto || 0) - 0.5) * 2));
   return { ...p, fase: fasePassada, batida: t * 2.1, tempo: t };
 }
 
@@ -215,6 +243,7 @@ function tracos(cam, t, p) {
   ctx.setTransform(d, 0, 0, d, 0, 0); ctx.clearRect(0, 0, PW, PH);
   if (cam.apoio >= 0.01) desenharApoios(cam, t, p);
   if (cam.cotas >= 0.01) desenharCotas(cam);
+  metamorfose(cam, t);
 }
 const linha = (p, q, cor, larg = 1) => { ctx.strokeStyle = cor; ctx.lineWidth = larg; ctx.beginPath(); ctx.moveTo(p[0], p[1]); ctx.lineTo(q[0], q[1]); ctx.stroke(); };
 /* ponto do espaço do cavalo (x para o lado, y para cima, z para a frente) -> tela */
@@ -348,6 +377,106 @@ function desenharCotas(cam) {
   for (const [x, y, sx, sy] of [[0, 151, 1, -1], [154, 151, -1, -1]]) { const c = TINTA + 0.5 * a + ')'; linha(P(x, y), P(x + 7 * sx, y), c); linha(P(x, y), P(x, y + 7 * sy), c); }
 }
 
+/* ---- o fecho: Pégaso, raio, constelação ----
+   O cavalo alado se desfaz em pontos, os pontos caem num raio que toca a linha de terra, e do raio saem para o
+   asterismo de Pégaso (o Grande Quadrado, o pescoço até Enif e as patas dianteiras), como no site atual. Tudo é
+   função da rolagem: parar de rolar detém a metamorfose onde ela está. Estrelas e linhas: coordenadas de carta
+   celeste, de 0 a 1; o terceiro número é a magnitude (menor = mais brilhante). */
+const PEG_ESTRELAS = [[0.30, 0.20, 2.4], [0.72, 0.16, 2.1], [0.33, 0.60, 2.5], [0.74, 0.60, 2.8], [0.18, 0.72, 3.4], [0.10, 0.63, 3.5], [0.02, 0.82, 2.4], [0.19, 0.05, 2.9], [0.10, 0.10, 3.5], [0.14, 0.16, 3.9], [0.02, 0.02, 3.8]];
+const PEG_LINHAS = [[0, 1], [1, 3], [3, 2], [2, 0], [2, 4], [4, 5], [5, 6], [0, 7], [7, 9], [9, 10], [7, 8]];
+const estrelaXY = (i) => [(PEG_ESTRELAS[i][0] - 0.02) / 0.72, (PEG_ESTRELAS[i][1] - 0.02) / 0.8];
+/* o raio: uma linha quebrada do alto até o chão, com dois ramos curtos */
+const RAIO = [[0.6, 0], [0.43, 0.21], [0.57, 0.25], [0.37, 0.48], [0.54, 0.52], [0.41, 0.75], [0.5, 0.78], [0.45, 1]];
+const RAMOS = [[[0.37, 0.48], [0.22, 0.58], [0.26, 0.68]], [[0.54, 0.52], [0.7, 0.61], [0.66, 0.7]]];
+let META = null, opacoAntes = '';
+function semearMeta() {
+  const n = PW < 700 ? 800 : 1300;
+  let sem = 20261229; const rnd = () => ((sem = (sem * 1664525 + 1013904223) >>> 0) / 4294967296);
+  const M = { n, de: new Int32Array(n), raio: new Float32Array(n * 2), ceu: new Float32Array(n * 2), tipo: new Uint8Array(n), demora: new Float32Array(n), larg: PW };
+  const nV = E.malha.nMalha, nFio = E.N - E.nPele;
+  // trechos do raio, com o comprimento de cada um, para sortear pontos ao longo dele
+  const trechos = [];
+  const junta = (linha, peso) => { for (let q = 0; q + 1 < linha.length; q++) trechos.push([linha[q], linha[q + 1], Math.hypot(linha[q + 1][0] - linha[q][0], linha[q + 1][1] - linha[q][1]) * peso]); };
+  junta(RAIO, 1); RAMOS.forEach((l) => junta(l, 0.55));
+  const total = trechos.reduce((a, b) => a + b[2], 0);
+  for (let i = 0; i < n; i++) {
+    // de onde sai: do corpo (um vértice da malha) ou de um fio da crina, da cauda ou das penas
+    M.de[i] = rnd() < 0.5 ? Math.floor(rnd() * nV) : -1 - (E.nPele + Math.floor(rnd() * nFio));
+    let s = rnd() * total, tr = trechos[0];
+    for (const c of trechos) { tr = c; if (s < c[2]) break; s -= c[2]; }
+    const f = rnd(), fino = (rnd() - 0.5) * (rnd() < 0.8 ? 0.012 : 0.05);
+    M.raio[i * 2] = tr[0][0] + (tr[1][0] - tr[0][0]) * f + fino; M.raio[i * 2 + 1] = tr[0][1] + (tr[1][1] - tr[0][1]) * f + fino * 0.4;
+    const sorte = rnd();
+    if (sorte < 0.2) {          // junto das estrelas
+      const e = Math.floor(rnd() * PEG_ESTRELAS.length), q = estrelaXY(e), abre = 0.006 + (4.4 - PEG_ESTRELAS[e][2]) * 0.004;
+      M.ceu[i * 2] = q[0] + (rnd() - 0.5) * abre; M.ceu[i * 2 + 1] = q[1] + (rnd() - 0.5) * abre; M.tipo[i] = 2;
+    } else if (sorte < 0.8) {   // pó ao longo das linhas
+      const l = PEG_LINHAS[Math.floor(rnd() * PEG_LINHAS.length)], a = estrelaXY(l[0]), b = estrelaXY(l[1]), g = rnd();
+      M.ceu[i * 2] = a[0] + (b[0] - a[0]) * g + (rnd() - 0.5) * 0.014; M.ceu[i * 2 + 1] = a[1] + (b[1] - a[1]) * g + (rnd() - 0.5) * 0.014; M.tipo[i] = 1;
+    } else { M.ceu[i * 2] = -0.25 + rnd() * 1.5; M.ceu[i * 2 + 1] = -0.12 + rnd() * 1.24; M.tipo[i] = 0; }   // céu de fundo
+    M.demora[i] = rnd();
+  }
+  return M;
+}
+function metamorfose(cam, t) {
+  const m = cam.meta || 0, some = m < 0.33 ? '' : (1 - suave(limite((m - 0.37) / 0.1))).toFixed(3);
+  if (some !== opacoAntes) { telaP.style.opacity = some; opacoAntes = some; }
+  if (m < 0.33) return;
+  if (!META || META.larg !== PW) META = semearMeta();
+  const M = META, sv = (a, b) => suave(limite((m - a) / (b - a)));
+  // onde cabem o raio e a constelação: do teto da cena (logo abaixo do texto, na tela empilhada) até a linha de terra
+  const x0 = cam.emp ? PW * 0.06 : GEO.meioX - GEO.largura / 2, x1 = cam.emp ? PW * 0.94 : GEO.meioX + GEO.largura / 2;
+  const y0 = cam.teto + 8, y1 = cam.emp ? GEO.chaoY : GEO.chaoY + (PH - GEO.chaoY) * 0.45, meio = (x0 + x1) / 2;
+  const rw = Math.min((x1 - x0) * 0.62, (y1 - y0) * 0.46), rx = meio - rw * 0.5, ry = y0, rh = GEO.chaoY - y0;
+  const cresce = 0.84 + 0.16 * sv(0.62, 1), ch = Math.min((y1 - y0) * 0.9, (x1 - x0) * 0.9 / 0.95) * cresce, cw = ch * 0.95, cx0 = meio - cw / 2, cy0 = (y0 + y1) / 2 - ch / 2;
+  const entra = sv(0.34, 0.42), TINTA_C = 'rgb(242,237,228)', OURO_C = 'rgb(230,200,122)';
+  // 1. o raio riscado: fraco enquanto os pontos estão nele, forte no clarão
+  const noRaio = sv(0.48, 0.56) * (1 - sv(0.62, 0.72)), clarao = Math.exp(-Math.pow((m - 0.585) / 0.03, 2));
+  if (noRaio > 0.01) {
+    const risca = (linha, larg) => { ctx.beginPath(); linha.forEach((q, i) => { const x = rx + q[0] * rw, y = ry + q[1] * rh; if (i) ctx.lineTo(x, y); else ctx.moveTo(x, y); }); ctx.lineWidth = larg; ctx.stroke(); };
+    ctx.save(); ctx.lineJoin = 'miter'; ctx.strokeStyle = OURO + (0.28 * noRaio + 0.72 * clarao) + ')'; ctx.shadowColor = OURO + 0.9 * clarao + ')'; ctx.shadowBlur = 22 * clarao;
+    risca(RAIO, 1 + 1.6 * clarao); RAMOS.forEach((l) => risca(l, 1 + 0.6 * clarao));
+    // onde o raio toca o chão
+    if (clarao > 0.02) { const gx = rx + RAIO[RAIO.length - 1][0] * rw, gy = ry + rh, luz = ctx.createRadialGradient(gx, gy, 0, gx, gy, rw * 0.9); luz.addColorStop(0, OURO + 0.5 * clarao + ')'); luz.addColorStop(1, OURO + '0)'); ctx.shadowBlur = 0; ctx.fillStyle = luz; ctx.save(); ctx.translate(gx, gy); ctx.scale(1, 0.16); ctx.beginPath(); ctx.arc(0, 0, rw * 0.9, 0, 6.2832); ctx.fill(); ctx.restore(); }
+    ctx.restore();
+  }
+  // 2. as linhas do asterismo, que se estendem de estrela a estrela, e as estrelas
+  const linhas = sv(0.84, 0.97), astros = sv(0.78, 0.92);
+  if (linhas > 0.01) {
+    ctx.strokeStyle = OURO + 0.5 * linhas + ')'; ctx.lineWidth = 1; ctx.beginPath();
+    for (const [a, b] of PEG_LINHAS) { const p = estrelaXY(a), q = estrelaXY(b); ctx.moveTo(cx0 + p[0] * cw, cy0 + p[1] * ch); ctx.lineTo(cx0 + (p[0] + (q[0] - p[0]) * linhas) * cw, cy0 + (p[1] + (q[1] - p[1]) * linhas) * ch); }
+    ctx.stroke();
+  }
+  if (astros > 0.01) PEG_ESTRELAS.forEach((e, i) => {
+    const q = estrelaXY(i), x = cx0 + q[0] * cw, y = cy0 + q[1] * ch, pisca = estatico ? 1 : 1 + 0.14 * Math.sin(t * 1.7 + i * 2.1), raio = (4.7 - e[2]) * limite(cw / 300, 0.9, 2.2) * pisca * astros;
+    ctx.strokeStyle = OURO + 0.9 * astros + ')'; ctx.lineWidth = 1; ctx.beginPath(); ctx.moveTo(x - raio * 2.2, y); ctx.lineTo(x + raio * 2.2, y); ctx.moveTo(x, y - raio * 2.2); ctx.lineTo(x, y + raio * 2.2); ctx.stroke();
+    ctx.fillStyle = OURO + astros + ')'; ctx.beginPath(); ctx.arc(x, y, Math.max(1.2, raio * 0.42), 0, 6.2832); ctx.fill();
+  });
+  // 3. os pontos: do cavalo ao raio, do raio ao céu
+  const lado = Math.max(1.2, Math.min(1.9, PW / 620));
+  for (let passe = 0; passe < 2; passe++) {
+    ctx.fillStyle = passe ? OURO_C : TINTA_C;
+    for (let i = 0; i < M.n; i++) {
+      const dm = M.demora[i], tipo = M.tipo[i];
+      let e1 = limite((m - 0.4 - 0.05 * dm) / 0.13), e2 = limite((m - 0.61 - 0.1 * dm) / 0.22);
+      e1 = e1 * e1 * (3 - 2 * e1); e2 = e2 * e2 * (3 - 2 * e2);
+      const ouro = e1 * (1 - e2) + (tipo === 2 ? e2 : 0);
+      if ((ouro >= 0.5) !== (passe === 1)) continue;
+      const d = M.de[i], o = (d >= 0 ? d : -1 - d) * 3, fonte = d >= 0 ? E.V : E.pos, de = ponto(cam, fonte[o], fonte[o + 1], fonte[o + 2]);
+      // no caminho, cada ponto faz uma curva própria, que some na chegada
+      const curva = (dm - 0.5) * 2, c1 = Math.sin(e1 * Math.PI) * curva * rw * 0.5, c2 = Math.sin(e2 * Math.PI) * curva * cw * 0.16;
+      let x = de[0] + (rx + M.raio[i * 2] * rw - de[0]) * e1 + c1, y = de[1] + (ry + M.raio[i * 2 + 1] * rh - de[1]) * e1;
+      x += (cx0 + M.ceu[i * 2] * cw - x) * e2 + c2; y += (cy0 + M.ceu[i * 2 + 1] * ch - y) * e2 - Math.abs(c2) * 0.5;
+      const fim = tipo === 2 ? 0.95 : tipo === 1 ? 0.4 : 0.26 + 0.2 * dm;
+      // o céu de fundo não passa por cima do texto: fora da área do desenho, o ponto some na chegada
+      const dentro = x >= x0 - 12 && x <= x1 + 12 && y >= y0 - 2;
+      ctx.globalAlpha = entra * (mistura(0.5, 0.92, e1) * (1 - e2) + (dentro ? fim : 0) * e2);
+      const l = lado * (tipo === 2 ? 1 + 0.5 * e2 : 1 - 0.25 * e2);
+      ctx.fillRect(x - l / 2, y - l / 2, l, l);
+    }
+  }
+  ctx.globalAlpha = 1;
+}
 
 /* ---- WebGL ----
    1. A malha do corpo, opaca, na cor do fundo: esconde o que passa por trás do animal. O traço nasce nela mesma,

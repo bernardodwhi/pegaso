@@ -77,10 +77,10 @@ h1 strong, h2 strong { font-weight: 600; display: block; }
 .botao--ouro { border-color: var(--champanhe); background: var(--champanhe); color: #14110A; font-weight: 500; }
 .botao--ouro:hover { background: #F0D795; border-color: #F0D795; }
 
-/* o fecho é mais alto que a janela e o texto dele fica preso enquanto a cena passa: é quando o cavalo salta */
-.cena--fecho { display: block; min-height: 165vh; }
+/* o fecho é mais alto que a janela e o texto dele fica preso enquanto a cena passa: o cavalo levanta voo, vira raio e depois constelação */
+.cena--fecho { display: block; min-height: 250vh; }
 .cena--fecho .cena__texto { position: sticky; top: 30vh; }
-@supports (height: 1svh) { .cena--fecho { min-height: 165svh; } .cena--fecho .cena__texto { top: 30svh; } }
+@supports (height: 1svh) { .cena--fecho { min-height: 250svh; } .cena--fecho .cena__texto { top: 30svh; } }
 
 /* ---- a passada, quadro a quadro: o estado, o contador e os controles ---- */
 .quadros { margin-top: 1.6em; padding-top: 1.1em; border-top: 1px solid var(--linha); max-width: 33em; }
@@ -152,10 +152,10 @@ h1 strong, h2 strong { font-weight: 600; display: block; }
   /* cada cena tem a altura da janela: o texto no alto, a faixa do cavalo embaixo */
   .cena { display: block; min-height: 100vh; padding: calc(58px + clamp(18px, 4vh, 64px)) var(--margem) calc(var(--faixa) + 44px); }
   .entre { padding-bottom: clamp(20px, 5vh, 70px); }
-  /* no fecho o cavalo salta e as asas sobem acima da faixa: o texto deixa esse espaço livre */
-  .cena--fecho { min-height: 160vh; padding-bottom: calc(var(--faixa) + 30vh); }
+  /* no fecho o texto fica preso no alto enquanto a cena passa; o raio e a constelação ficam entre ele e o chão */
+  .cena--fecho { min-height: 250vh; padding-bottom: calc(var(--faixa) + 44px); }
   .cena--fecho .cena__texto { top: calc(58px + clamp(18px, 4vh, 64px)); }
-  @supports (height: 1svh) { .cena { min-height: 100svh; } .cena--fecho { min-height: 160svh; padding-bottom: calc(var(--faixa) + 30svh); } }
+  @supports (height: 1svh) { .cena { min-height: 100svh; } .cena--fecho { min-height: 250svh; } }
   #passada .quadros { max-width: none; }
   .cena__texto { width: auto; }
   h1, h2 { font-size: clamp(30px, 5.2vw + 8px, 60px); }
@@ -182,9 +182,6 @@ h1 strong, h2 strong { font-weight: 600; display: block; }
   #passada .quadros__estado { margin-bottom: .7em; }
   #passada .pauta { margin-bottom: .8em; }
   #passada .quadros__botoes { margin-bottom: .7em; }
-  /* no fecho o texto é mais alto: a reserva para as asas é um pouco menor */
-  .cena--fecho { padding-bottom: calc(var(--faixa) + 24vh); }
-  @supports (height: 1svh) { .cena--fecho { padding-bottom: calc(var(--faixa) + 24svh); } }
   .rotulo { font-size: clamp(13.5px, 1.75vw, 17.5px); }
   .micro { font-size: clamp(14.5px, 1.85vw, 18.5px); }
   .apoio { font-size: clamp(13px, 1.65vw, 16.5px); }

@@ -117,10 +117,15 @@ function alcance(P, alvo, v1, comp, sinal) {
    quanto os posteriores ficam para trás no ar e quanto a pinça aponta para baixo. */
 const SALTO = { inclina: [5, 14, -2], avanca: [20, 10], sobe: [7, 36], agacha: 16, atras: 34, ponta: 30 };
 const RECOLHE = [[-6, 52, -92, -128], [-1, 65, -76, -112]];
+/* A corrida (galope), só na chegada do Olimpo: quatro batidas e um tempo de suspensão. É desenho, não medida.
+   apoio: fração da passada em que cada casco fica no chão; fases: quando cada um pousa (os dois posteriores, depois
+   os dois anteriores; de 0,66 a 1 nenhum toca o chão); avanco: chão por passada, em cm; balanco: quanto o corpo
+   oscila entre a garupa e a frente, em graus; baixa: quanto o corpo desce; estica: quanto o pescoço estende. */
+export const GALOPE = { apoio: 0.25, fases: { p0: 0, p1: 0.1, a0: 0.3, a1: 0.42 }, avanco: 300, erguerA: 30, erguerP: 22, dobraA: 100, dobraP: 56, balanco: 5.6, baixa: 9, sobe: 5, estica: 9 };
 
 function esqueleto(E, p) {
   const { th, ox, oy } = E;
-  const g = limite(p.passo ?? 1), sl = limite(p.salto || 0), fase = (((p.fase || 0) % 1) + 1) % 1, t4 = fase * 2 * TAU;
+  const g = limite(p.passo ?? 1), gl = limite(p.galope || 0), mg = 1 - gl, sl = limite(p.salto || 0), fase = (((p.fase || 0) % 1) + 1) % 1, t4 = fase * 2 * TAU;
   // o salto, em três tempos: recolhe (a garupa baixa e os jarretes fecham), impulsiona (o corpo sobe à frente e as
   // dianteiras dobram) e sai do chão, com os posteriores estendidos para trás
   const sa = suave(limite(sl / 0.32)), sb = suave(limite((sl - 0.28) / 0.34)), sc = suave(limite((sl - 0.58) / 0.42));
@@ -130,13 +135,14 @@ function esqueleto(E, p) {
     ox[b] = ox[pai] + x * c - y * s; oy[b] = oy[pai] + x * s + y * c;
   };
   // o eixo: pelve, tronco, pescoço, cabeça
-  th[OSSO.PELVE] = (SALTO.inclina[0] * sa + SALTO.inclina[1] * sb + SALTO.inclina[2] * sc + g * 0.5 * Math.sin(t4 + 0.4)) * grau;
+  const tg = fase * TAU, vai = g * gl * (1 - sc);   // a corrida some quando ele sai do chão
+  th[OSSO.PELVE] = (SALTO.inclina[0] * sa + SALTO.inclina[1] * sb + SALTO.inclina[2] * sc + g * mg * 0.5 * Math.sin(t4 + 0.4) + vai * GALOPE.balanco * Math.cos(tg - 0.3)) * grau;
   ox[OSSO.PELVE] = J.quadril[0] - 5 * agacha + SALTO.avanca[0] * sb + SALTO.avanca[1] * sc;
-  oy[OSSO.PELVE] = J.quadril[1] - SALTO.agacha * agacha + SALTO.sobe[0] * sb + SALTO.sobe[1] * sc + 1.8 * paira - g * MARCHA.assenta + g * 0.7 * Math.sin(t4 + 1.2);
+  oy[OSSO.PELVE] = J.quadril[1] - SALTO.agacha * agacha + SALTO.sobe[0] * sb + SALTO.sobe[1] * sc + 1.8 * paira - g * MARCHA.assenta + g * mg * 0.7 * Math.sin(t4 + 1.2) + vai * (GALOPE.sobe * Math.cos(tg - 5.3) - GALOPE.baixa);
   poe(OSSO.TRONCO, OSSO.PELVE, (2 * sa + 2 * sb) * grau);
-  poe(OSSO.PESC1, OSSO.TRONCO, (-4 * sa - 3 * sb + g * 1.4 * Math.sin(t4 + 2.2)) * grau);
+  poe(OSSO.PESC1, OSSO.TRONCO, (-4 * sa - 3 * sb + g * mg * 1.4 * Math.sin(t4 + 2.2) - vai * (GALOPE.estica + 2.5 * Math.cos(tg - 0.3))) * grau);
   poe(OSSO.PESC2, OSSO.PESC1, -3 * sb * grau);
-  poe(OSSO.CABECA, OSSO.PESC2, (-2 * sa - 4 * sb + g * 1.2 * Math.sin(t4 + 2.9)) * grau);
+  poe(OSSO.CABECA, OSSO.PESC2, (-2 * sa - 4 * sb + g * mg * 1.2 * Math.sin(t4 + 2.9) + vai * 5) * grau);
   const mundo = (b, q) => { const c = Math.cos(th[b]), s = Math.sin(th[b]), x = q[0] - PIVO[b][0], y = q[1] - PIVO[b][1]; return [ox[b] + x * c - y * s, oy[b] + x * s + y * c]; };
   const cadeia = (b0, P, a, v1, v2, v3) => {   // põe os quatro ossos de um membro a partir dos giros
     th[b0] = a[0]; ox[b0] = P[0]; oy[b0] = P[1];
@@ -148,8 +154,13 @@ function esqueleto(E, p) {
     // anterior. No apoio o casco fica parado no chão e a espádua desliza um pouco com ele; no fim do apoio o talão
     // sai primeiro (o casco gira na pinça); no ar o joelho dobra e o casco avança.
     {
-      const u = (((fase - MARCHA.fases['a' + lado]) % 1) + 1) % 1, [av, alt, s, ar, sai] = pata(u, MARCHA.apoioA, MARCHA.avanco * MARCHA.apoioA * g, MARCHA.erguerA * g);
-      const dig = (-24 * sai - 40 * Math.sin(Math.PI * Math.pow(s, 0.7)) * ar) * grau * g, dobra = 58 * grau * Math.pow(Math.sin(Math.PI * Math.pow(s, 0.8)), 1.2) * ar * g;
+      const u = (((fase - MARCHA.fases['a' + lado]) % 1) + 1) % 1; let [av, alt, s, ar, sai] = pata(u, MARCHA.apoioA, MARCHA.avanco * MARCHA.apoioA * g, MARCHA.erguerA * g);
+      let dig = (-24 * sai - 40 * Math.sin(Math.PI * Math.pow(s, 0.7)) * ar) * grau * g, dobra = 58 * grau * Math.pow(Math.sin(Math.PI * Math.pow(s, 0.8)), 1.2) * ar * g;
+      if (gl > 0) {   // na corrida: apoio curto, passada longa, o joelho fecha no ar
+        const uG = (((fase - GALOPE.fases['a' + lado]) % 1) + 1) % 1, [avG, altG, sG, arG, saiG] = pata(uG, GALOPE.apoio, GALOPE.avanco * GALOPE.apoio * g, GALOPE.erguerA * g);
+        const digG = (-30 * saiG - 52 * Math.sin(Math.PI * Math.pow(sG, 0.7)) * arG) * grau * g, dobraG = GALOPE.dobraA * grau * Math.pow(Math.sin(Math.PI * Math.pow(sG, 0.8)), 1.2) * arG * g;
+        av = mistura(av, avG + 6, gl); alt = mistura(alt, altG, gl); dig = mistura(dig, digG, gl); dobra = mistura(dobra, dobraG, gl); if (gl > 0.5) ar = arG;
+      }
       const pinca = [J.soloA[0] - 3 + av + PINCA, J.soloA[1] + alt], q4 = gira([A4[0] + PINCA, A4[1]], dig), bol = [pinca[0] - q4[0], pinca[1] - q4[1]];
       const P = mundo(OSSO.TRONCO, [J.espadua[0] + av * 0.14, J.espadua[1]]), comp = [A2[0] + gira(A3, -dobra)[0], A2[1] + gira(A3, -dobra)[1]];
       const [a1, a2] = alcance(P, bol, A1, comp, -1);
@@ -159,8 +170,14 @@ function esqueleto(E, p) {
     }
     // posterior: no recolher o casco fica no chão, com soldra e jarrete mais fechados; no ar, a perna estende para trás
     {
-      const u = (((fase - MARCHA.fases['p' + lado]) % 1) + 1) % 1, [av, alt, s, ar, sai] = pata(u, MARCHA.apoioP, MARCHA.avanco * MARCHA.apoioP * g, MARCHA.erguerP * g);
-      const dig = (-22 * sai - 30 * Math.sin(Math.PI * Math.pow(s, 0.7)) * ar) * grau * g - SALTO.ponta * sc * grau, dobra = 24 * grau * Math.sin(Math.PI * Math.pow(s, 0.9)) * ar * g + 14 * agacha * grau;
+      const u = (((fase - MARCHA.fases['p' + lado]) % 1) + 1) % 1; let [av, alt, s, ar, sai] = pata(u, MARCHA.apoioP, MARCHA.avanco * MARCHA.apoioP * g, MARCHA.erguerP * g);
+      let dig = (-22 * sai - 30 * Math.sin(Math.PI * Math.pow(s, 0.7)) * ar) * grau * g, dobra = 24 * grau * Math.sin(Math.PI * Math.pow(s, 0.9)) * ar * g;
+      if (gl > 0) {
+        const uG = (((fase - GALOPE.fases['p' + lado]) % 1) + 1) % 1, [avG, altG, sG, arG, saiG] = pata(uG, GALOPE.apoio, GALOPE.avanco * GALOPE.apoio * g, GALOPE.erguerP * g);
+        const digG = (-26 * saiG - 36 * Math.sin(Math.PI * Math.pow(sG, 0.7)) * arG) * grau * g, dobraG = GALOPE.dobraP * grau * Math.sin(Math.PI * Math.pow(sG, 0.9)) * arG * g;
+        av = mistura(av, avG + 4, gl); alt = mistura(alt, altG, gl); dig = mistura(dig, digG, gl); dobra = mistura(dobra, dobraG, gl); if (gl > 0.5) ar = arG;
+      }
+      dig -= SALTO.ponta * sc * grau; dobra += 14 * agacha * grau;
       const pinca = [J.soloP[0] + 5 + av + sa * (lado ? -5 : 7) - SALTO.atras * sc + PINCA, J.soloP[1] + alt], q4 = gira([P4[0] + PINCA, P4[1]], dig), bol = [pinca[0] - q4[0], pinca[1] - q4[1]];
       const P = [ox[OSSO.PELVE], oy[OSSO.PELVE]], comp = [P2[0] + gira(P3, dobra)[0], P2[1] + gira(P3, dobra)[1]];
       const [a1, a2] = alcance(P, bol, P1, comp, 1), b0 = OSSO.P_COXA + lado * LADO2;

@@ -24,7 +24,7 @@ Qualquer servidor estático serve.
 index.html          marcação e texto das sete seções
 css/styles.css      tokens, tipografia e todo o layout
 js/app.js           a página: cenas, rolagem, câmera, traços e botões
-js/nucleo.js        o cavalo: esqueleto, marcha, salto, fios e penas
+js/nucleo.js        o cavalo: esqueleto, marcha, corrida, salto, fios e penas
 js/atlas.js         a malha do corpo, pelas medidas do molde
 js/desenho2d.js     o mesmo desenho em Canvas 2D, para quando não há WebGL
 conferencia/        dois testes do ciclo de marcha (rodar com node)
@@ -58,8 +58,10 @@ letra acompanha a largura: numa tela de 930 px, corpo de 25 px e título de 76 p
 3. Como funciona, em três passos
 4. O relatório: o que diz e o que não diz
 5. A medida do corpo, pela cabeça (cotas do molde)
-6. Olimpo, com a ficha de demonstração
-7. Fecho, com o único convite da página; é onde o cavalo salta e abre as asas
+6. Olimpo: na chegada dele o cavalo deixa a marcha, corre, salta e ganha asas; alado,
+   pousa e acompanha a ficha de demonstração
+7. Fecho, com o único convite da página: o cavalo alado levanta voo, vira raio e
+   depois a constelação de Pégaso
 
 ## O cavalo
 
@@ -83,8 +85,20 @@ Com os controles da passada à vista, o ciclo desacelera e para num tríplice ap
 Em tela larga o cavalo fica à direita do texto. Em tela alta ou estreita ele anda numa
 faixa ao pé da tela, com 36% da altura, e o texto corre por cima dela.
 
-As asas só aparecem no fecho, com o salto: ele para, recolhe, impulsiona e sai do
-chão. O texto do fecho fica preso enquanto isso acontece.
+### Os três atos do Olimpo
+
+A corrida só existe na chegada do Olimpo; antes dela é marcha, sem tempo de suspensão.
+
+1. Na chegada do Olimpo ele sai da medida em marcha, passa à corrida (quatro batidas
+   e um tempo de suspensão; é desenho, não medida), salta sem parar e ganha asas no ar.
+   As asas só terminam de abrir com o texto no lugar.
+2. Na chegada da ficha ele desce, recolhe as asas sobre o dorso e volta a marchar,
+   antes de a ficha subir até ele.
+3. No fecho o texto fica preso e a passagem é longa (250% da altura da janela): ele
+   para, abre as asas e sai do chão; o desenho se desfaz em pontos, os pontos caem num
+   raio que toca a linha de terra e do raio saem para o asterismo de Pégaso (o Grande
+   Quadrado, o pescoço até Enif e as patas dianteiras), com as mesmas estrelas e
+   linhas do site atual. Tudo é função da rolagem: parar de rolar detém a metamorfose.
 
 ### O ciclo de marcha
 
