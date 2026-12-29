@@ -130,7 +130,12 @@ function cenaAtual(u) {
 function foco() {
   if (!elQuadros) return 0;
   const r = elQuadros.getBoundingClientRect(), alto = topoPx, baixo = innerHeight - FAIXA, meio = (alto + baixo) / 2, vao = baixo - alto;
-  return suave(limite(1.6 - Math.abs((r.top + r.bottom) / 2 - meio) / (0.24 * vao)));
+  const centrado = limite(1.6 - Math.abs((r.top + r.bottom) / 2 - meio) / (0.24 * vao));
+  /* com o cavalo na faixa ao pé da tela, a cena pode encher a área de leitura e deixar os controles na parte de baixo
+     dela: aí basta estarem inteiros à vista */
+  const fora = Math.max(0, alto - r.top) + Math.max(0, r.bottom - baixo);
+  const inteiro = FAIXA > 0 && r.height < vao ? limite(1 - fora / (0.1 * vao)) : 0;
+  return suave(Math.max(centrado, inteiro));
 }
 /* o rodapé, quando chega, empurra o palco e a faixa para cima: o cavalo sai da tela com o fim da página */
 let empurrado = 0;
@@ -262,7 +267,7 @@ function desenharApoios(cam, t, p) {
   // 3. o rótulo: com o ciclo parado num tríplice apoio, o nome dele sob o triângulo
   const ar = luzes * cam.foco * brilho;
   if (tres && ar > 0.02) {
-    const letra = limite(PW * 0.013, 10.5, 13.5), xm = (noChao[0][0] + noChao[1][0] + noChao[2][0]) / 3, yb = Math.max(noChao[0][1], noChao[1][1], noChao[2][1]) + raio * achata + letra * 1.5;
+    const letra = limite(PW * (cam.emp ? 0.0175 : 0.013), 10.5, cam.emp ? 17 : 13.5), xm = (noChao[0][0] + noChao[1][0] + noChao[2][0]) / 3, yb = Math.max(noChao[0][1], noChao[1][1], noChao[2][1]) + raio * achata + letra * 1.5;
     ctx.font = `500 ${letra}px Inter, system-ui, sans-serif`; ctx.textBaseline = 'middle'; ctx.textAlign = 'left'; ctx.fillStyle = OURO + ar + ')';
     const txt = 'TRÍPLICE APOIO', folga = letra * 0.2; let larg = 0; for (const ch of txt) larg += ctx.measureText(ch).width + folga;
     espacado(txt, limite(xm - larg / 2, 8, PW - larg - 8), Math.min(yb, PH - letra), folga);
@@ -280,7 +285,7 @@ function desenharPauta(faseAgora) {
   pautaLida = chave;
   if (telaPauta.width !== Math.round(w * d) || telaPauta.height !== Math.round(h * d)) { telaPauta.width = Math.round(w * d); telaPauta.height = Math.round(h * d); }
   const c = ctxPauta; c.setTransform(d, 0, 0, d, 0, 0); c.clearRect(0, 0, w, h);
-  const letra = limite(w * 0.021, 9.5, 12.5), sig = letra * 7.6, px0 = sig, larg = w - px0 - 2, y0 = 1, py0 = y0 + 12, y1 = h - 2, passo = (y1 - py0) / 4;
+  const letra = limite(w * 0.021, 9.5, 16.5), sig = letra * 7.6, px0 = sig, larg = w - px0 - 2, y0 = 1, py0 = y0 + 12, y1 = h - 2, passo = (y1 - py0) / 4;
   const agora = quadroDaFase(faseAgora);
   for (const [f0, f1] of TRIPLICES) { c.fillStyle = OURO + '0.18)'; c.fillRect(px0 + f0 * larg, py0 - 2, (f1 - f0) * larg, y1 - py0 + 2); c.fillStyle = OURO + '0.9)'; c.fillRect(px0 + f0 * larg, py0 - 2, (f1 - f0) * larg, 1.5); }
   // a régua dos quadros, com o quadro da vez em destaque

@@ -48,6 +48,9 @@ Fonts.
 
 Tipografia: Cormorant Garamond nos títulos, Inter no resto. Sem itálico.
 
+Em tela alta e larga (700 px ou mais de largura, com o cavalo na faixa ao pé da tela), a
+letra acompanha a largura: numa tela de 930 px, corpo de 25 px e título de 76 px.
+
 ## Seções
 
 1. Abertura: o Marchador de perfil, em traço fino, com os cascos em apoio acesos
@@ -55,7 +58,7 @@ Tipografia: Cormorant Garamond nos títulos, Inter no resto. Sem itálico.
 3. Como funciona, em três passos
 4. O relatório: o que diz e o que não diz
 5. A medida do corpo, pela cabeça (cotas do molde)
-6. Olimpo, com a ficha de demonstração, e dúvidas
+6. Olimpo, com a ficha de demonstração
 7. Fecho, com o único convite da página; é onde o cavalo salta e abre as asas
 
 ## O cavalo

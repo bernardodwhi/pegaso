@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Tríplice apoio do Mangalarga Marchador em vídeo | Pégaso</title>
 <meta name="description" content="O Pégaso analisa o vídeo da marcha do seu Mangalarga Marchador e mostra, quadro a quadro, cada tríplice apoio. A medida fica na ficha do animal, no Olimpo.">
-<meta name="claude:search" content="Página do Pégaso, aplicativo de análise de marcha para o Mangalarga Marchador. Um cavalo desenhado em traço fino marcha sobre uma linha de terra quando a página rola; o casco em apoio acende em ouro e um triângulo de luz liga os três cascos no chão: o tríplice apoio. A página segue com a passada lida quadro a quadro, como funciona em três passos, o que o relatório diz e o que não diz, a medida do corpo pela cabeça, o Olimpo com ficha de demonstração, as dúvidas e o fecho, em que o cavalo salta e abre as asas.">
+<meta name="claude:search" content="Página do Pégaso, aplicativo de análise de marcha para o Mangalarga Marchador. Um cavalo desenhado em traço fino marcha sobre uma linha de terra quando a página rola; o casco em apoio acende em ouro e um triângulo de luz liga os três cascos no chão: o tríplice apoio. A página segue com a passada lida quadro a quadro, como funciona em três passos, o que o relatório diz e o que não diz, a medida do corpo pela cabeça, o Olimpo com ficha de demonstração e o fecho, em que o cavalo salta e abre as asas.">
 <meta name="theme-color" content="#0B0D10">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' fill='%230B0D10'/%3E%3Cpath d='M7 23 L16 8 L25 23 Z' fill='none' stroke='%23E6C87A' stroke-width='1.6' stroke-linejoin='round'/%3E%3Ccircle cx='7' cy='23' r='2' fill='%23E6C87A'/%3E%3Ccircle cx='16' cy='8' r='2' fill='%23E6C87A'/%3E%3Ccircle cx='25' cy='23' r='2' fill='%23E6C87A'/%3E%3C/svg%3E">
 <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -32,7 +32,6 @@
     <a href="#passada">A PASSADA</a>
     <a href="#como">COMO FUNCIONA</a>
     <a href="#olimpo">OLIMPO</a>
-    <a href="#duvidas">DÚVIDAS</a>
     <a class="topo__cta" href="mailto:pegaso@rebird.ia.br?subject=Quero%20medir%20a%20marcha%20do%20meu%20Marchador">ESCREVER PARA O PÉGASO</a>
   </nav>
 </header>
@@ -45,10 +44,9 @@
       <div class="cena__texto">
         <p class="rotulo">( PÉGASO ) ANÁLISE DE MARCHA DO MANGALARGA MARCHADOR</p>
         <h1><span class="junto">O olho treinado sente</span> <span class="junto">o tríplice apoio.</span> <strong>O Pégaso mostra.</strong></h1>
-        <p class="cena__lead">A partir de um vídeo do seu Marchador em marcha, o Pégaso encontra, quadro a quadro, os instantes em que três cascos tocam o chão.</p>
+        <p class="cena__lead">De um vídeo do seu Marchador, o Pégaso aponta cada instante de três cascos no chão.</p>
         <div class="acoes">
           <a class="botao botao--ouro" href="#passada">VER A PASSADA QUADRO A QUADRO</a>
-          <a class="botao" href="mailto:pegaso@rebird.ia.br?subject=Quero%20medir%20a%20marcha%20do%20meu%20Marchador">ESCREVER PARA O PÉGASO</a>
         </div>
         <p class="apoio">FEITO NO BRASIL, PARA O MANGALARGA MARCHADOR</p>
         <p class="role" aria-hidden="true">ROLE</p>
@@ -60,8 +58,8 @@
       <div class="cena__texto">
         <p class="rotulo">( A PASSADA )</p>
         <h2>Três cascos no chão, por um instante.</h2>
-        <p class="cena__corpo">Na marcha, batida ou picada, o Mangalarga Marchador avança em quatro tempos. Os apoios se alternam entre dois cascos do mesmo lado e dois cascos em diagonal. Na troca de um para o outro, há um instante em que três cascos tocam o chão ao mesmo tempo. Esse instante é o tríplice apoio.</p>
-        <p class="cena__corpo">Ele dura uma fração de segundo. Quem acompanha a raça aprende a senti-lo na pista. Apontar o quadro exato em que ele acontece é trabalho para a câmera.</p>
+        <p class="cena__corpo">Na marcha, batida ou picada, os apoios se alternam entre dois cascos do mesmo lado e dois em diagonal. Na troca, por um instante, três cascos tocam o chão. É o tríplice apoio.</p>
+        <p class="cena__corpo">Dura uma fração de segundo. Apontar o quadro exato é trabalho para a câmera.</p>
         <div class="quadros" id="quadros" role="group" aria-label="Uma passada de marcha dividida em quadros. No quadro em destaque, três cascos tocam o chão.">
           <p class="quadros__estado">
             <span class="legenda" id="legenda"><b>TRÍPLICE APOIO</b> &middot; três cascos no chão</span>
@@ -73,7 +71,7 @@
             <button type="button" id="qProximo">PRÓXIMO QUADRO</button>
             <button type="button" id="qMovimento">VER EM MOVIMENTO</button>
           </div>
-          <p class="micro">Demonstração desenhada. Os tempos de apoio desta passada são ilustrativos e não vêm da medida de um animal.</p>
+          <p class="micro">Demonstração desenhada. Tempos ilustrativos, não medidos em um animal.</p>
         </div>
       </div>
     </section>
@@ -88,7 +86,7 @@
         <ol class="tres">
           <li><h3><span>1.</span> Você grava.</h3><p>Um vídeo do animal em marcha.</p></li>
           <li><h3><span>2.</span> O Pégaso lê quadro a quadro.</h3><p>Ele percorre o vídeo inteiro e marca cada instante de tríplice apoio.</p></li>
-          <li><h3><span>3.</span> Você recebe o relatório.</h3><p>A medida da marcha fica registrada e vai para a ficha do animal, no Olimpo.</p></li>
+          <li><h3><span>3.</span> Você recebe o relatório.</h3><p>A medida vai para a ficha do animal, no Olimpo.</p></li>
         </ol>
       </div>
     </section>
@@ -100,7 +98,7 @@
         <h2>O que o relatório diz, <strong>e o que ele não diz.</strong></h2>
         <div class="dois">
           <div><h3>O que ele diz</h3><p>Com que frequência o tríplice apoio aparece na marcha do animal, ao longo do vídeo analisado.</p></div>
-          <div><h3>O que ele não diz</h3><p>O relatório não é julgamento oficial e não substitui o juiz da associação. Também não é exame veterinário. Ele documenta a marcha para a criação, a seleção e a apresentação do animal.</p></div>
+          <div><h3>O que ele não diz</h3><p>Não é julgamento oficial nem exame veterinário. Documenta a marcha para a criação, a seleção e a apresentação.</p></div>
         </div>
       </div>
     </section>
@@ -122,7 +120,7 @@
       <div class="cena__texto">
         <p class="rotulo">( OLIMPO )</p>
         <h2>Uma ficha que vale <strong>uma visita ao haras.</strong></h2>
-        <p class="cena__lead">No Olimpo, cada animal tem uma página própria: origem, fotos, fatos marcantes e a medida da marcha. Você compartilha por link ou QR code e exporta em PDF.</p>
+        <p class="cena__lead">No Olimpo, cada animal tem página própria: origem, fotos e a medida da marcha. Você compartilha por link ou QR code.</p>
       </div>
     </section>
   </div>
@@ -149,25 +147,10 @@
             <svg class="qr" id="qr" viewBox="0 0 25 25" role="img" aria-label="QR code de exemplo, sem destino."></svg>
             <div>
               <p class="rotulo">( ACESSO DIRETO )</p>
-              <p>Cole o QR no cabresto, no catálogo do leilão ou na porteira da baia. Quem apontar a câmera abre a ficha.</p>
+              <p>Cole o QR no cabresto ou na porteira da baia. A câmera abre a ficha.</p>
             </div>
           </footer>
         </article>
-      </div>
-    </section>
-
-    <!-- ( 6 ) DÚVIDAS -->
-    <section class="corrida faq" id="duvidas">
-      <div class="miolo faq__grade">
-        <header>
-          <p class="rotulo">( DÚVIDAS )</p>
-          <h2>Perguntas de quem cria Marchador.</h2>
-        </header>
-        <div class="faq__lista">
-          <details><summary>O que é tríplice apoio?</summary><p>É o instante da marcha em que três cascos tocam o chão ao mesmo tempo. Ele acontece na troca entre o apoio lateral e o apoio diagonal.</p></details>
-          <details><summary>Funciona para marcha batida e picada?</summary><p>Sim. O tríplice apoio existe nas duas, e é ele que o Pégaso procura.</p></details>
-          <details><summary>O relatório substitui o julgamento oficial?</summary><p>Não. Ele documenta a marcha para a criação, a seleção e a apresentação do animal. O julgamento continua com a associação e os seus juízes.</p></details>
-        </div>
       </div>
     </section>
   </div>
@@ -205,12 +188,10 @@
       <p class="rotulo">( OLIMPO )</p>
       <a href="#ficha">A ficha</a>
       <a href="#ficha">QR code por animal</a>
-      <a href="#olimpo">Exportação em PDF</a>
     </nav>
     <nav aria-label="Contato">
       <p class="rotulo">( CONTATO )</p>
       <a href="mailto:pegaso@rebird.ia.br?subject=Quero%20medir%20a%20marcha%20do%20meu%20Marchador">Escrever para o Pégaso</a>
-      <a href="#duvidas">Dúvidas</a>
     </nav>
   </div>
   <p class="miolo rodape__base">© Pégaso &middot; FEITO NO BRASIL, PARA O MANGALARGA MARCHADOR</p>
