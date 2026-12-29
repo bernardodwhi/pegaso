@@ -3,427 +3,218 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Pégaso — Análise de marcha equina e o Olimpo</title>
-<meta name="description" content="Pégaso: análise de marcha equina em 4 andamentos e o Olimpo, o álbum virtual compartilhável dos cavalos de elite do seu haras.">
+<title>Tríplice apoio do Mangalarga Marchador em vídeo | Pégaso</title>
+<meta name="description" content="O Pégaso analisa o vídeo da marcha do seu Mangalarga Marchador e mostra, quadro a quadro, cada tríplice apoio. A medida fica na ficha do animal, no Olimpo.">
+<meta name="claude:search" content="Página do Pégaso, aplicativo de análise de marcha para o Mangalarga Marchador. No centro, um cavalo em três dimensões feito de pontos dourados marcha em câmera lenta e um triângulo de luz acende no chão sempre que três cascos apoiam: o tríplice apoio. A página segue com a passada lida quadro a quadro, como funciona em três passos, o que o relatório diz e o que não diz, a medida do corpo pela cabeça, o Olimpo com ficha de demonstração, as dúvidas e o fecho com o cavalo alado empinado.">
 <meta name="theme-color" content="#0B0D10">
-<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' fill='%230B0D10'/%3E%3Cpath d='M5 23c4-1 6.2-3.2 7.8-6.4C14.6 12.8 17 11 20 11l7-5-2.8 7c-.9 2.2-1.2 4.6-1 6.9l.4 4.6-3.6-3.2-3 3-1.2-4.2-4 2L13 17' fill='none' stroke='%23E6C87A' stroke-width='1.6' stroke-linejoin='round' stroke-linecap='round'/%3E%3C/svg%3E">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' fill='%230B0D10'/%3E%3Cpath d='M7 23 L16 8 L25 23 Z' fill='none' stroke='%23E6C87A' stroke-width='1.6' stroke-linejoin='round'/%3E%3Ccircle cx='7' cy='23' r='2' fill='%23E6C87A'/%3E%3Ccircle cx='16' cy='8' r='2' fill='%23E6C87A'/%3E%3Ccircle cx='25' cy='23' r='2' fill='%23E6C87A'/%3E%3C/svg%3E">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link rel="preconnect" href="https://images.unsplash.com">
-<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,300;0,400;0,500;1,300;1,400&family=Inter:wght@300;400;500&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@400;500;600&family=Inter:wght@400;500&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="css/styles.css">
 </head>
 <body>
+<a class="salto" href="#conteudo">Pular para o conteúdo</a>
 
-<!-- ( 00 ) PORTÃO DO HARAS — PRELOADER -->
-<div class="gate" id="gate" role="status" aria-live="polite" aria-label="Carregando o Pégaso">
-  <div class="gate__inner">
-    <span class="gate__label">( PÉGASO )</span>
-    <div class="gate__count" id="gateCount">000</div>
-    <div class="gate__track"><span class="gate__bar" id="gateBar"></span></div>
-    <span class="gate__note">ABRINDO O PORTÃO DO HARAS</span>
-  </div>
+<!-- O palco: um só cavalo atravessa as cenas. Os pontos saem num canvas; os apoios e as cotas, em outro. -->
+<div class="palco" id="palco" aria-hidden="true">
+  <canvas id="pontos"></canvas>
+  <canvas id="tracos"></canvas>
 </div>
+<div class="veu" id="veu" aria-hidden="true"></div>
 
-<a class="skip" href="#conteudo">Pular para o conteúdo</a>
-
-<!-- Palco fixo: uma única nuvem de partículas percorre e transforma
-     a página inteira, em vez de um enfeite preso ao herói. -->
-<div class="stage" id="stage" aria-hidden="true">
-  <canvas id="horseCanvas"></canvas>
-  <div class="stage__glow" id="stageGlow"></div>
-</div>
-
-
-<header class="nav" id="nav">
-  <a class="nav__brand" href="#inicio" aria-label="Pégaso, página inicial">
-    <svg class="nav__mark" viewBox="0 0 24 24" aria-hidden="true" focusable="false">
-      <path d="M3 17c3.2-.6 5-2.4 6.2-4.8C10.6 9.4 12.6 8 15 8l6-4-2.2 5.4c-.7 1.7-1 3.6-.8 5.4l.4 4.2-3-2.6-2.6 2.6-1-3.4-3.4 1.6L9 13"
-            fill="none" stroke="currentColor" stroke-width="1.1" stroke-linejoin="round" stroke-linecap="round"/>
-    </svg>
+<header class="topo">
+  <a class="topo__marca" href="#inicio" aria-label="Pégaso, início">
+    <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M4.5 18 L12 5.5 L19.5 18 Z" fill="none" stroke="currentColor" stroke-width="1.1" stroke-linejoin="round"/><circle cx="4.5" cy="18" r="1.5" fill="currentColor"/><circle cx="12" cy="5.5" r="1.5" fill="currentColor"/><circle cx="19.5" cy="18" r="1.5" fill="currentColor"/></svg>
     <span>PÉGASO</span>
   </a>
-  <nav class="nav__links" aria-label="Navegação principal">
-    <a href="#inicio">INÍCIO</a>
+  <nav class="topo__nav" aria-label="Navegação principal">
+    <a href="#passada">A PASSADA</a>
+    <a href="#como">COMO FUNCIONA</a>
     <a href="#olimpo">OLIMPO</a>
-    <a href="#planos">PLANOS</a>
-    <a class="nav__cta" href="#contato">FALAR COM O PÉGASO</a>
+    <a href="#duvidas">DÚVIDAS</a>
+    <a class="topo__cta" href="mailto:pegaso@rebird.ia.br?subject=Quero%20medir%20a%20marcha%20do%20meu%20Marchador">ESCREVER PARA O PÉGASO</a>
   </nav>
 </header>
 
 <main id="conteudo">
 
-  <!-- ( 01 ) HERÓI -->
-  <section class="hero" id="inicio">
-      <div class="emblem" id="emblem" hidden aria-hidden="true">
-        <svg viewBox="180 -320 850 1210" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round">
-          <path d="M204 306 C222 236 248 166 271 105 C352 110 410 238 438 380 C452 372 466 350 490 358 C540 384 582 414 628 420 C674 426 712 400 748 382 C776 372 800 376 816 392 C826 404 834 430 836 464 C840 508 830 546 808 570 C786 588 762 592 738 584 C698 596 646 606 588 610 C520 614 440 616 380 612 C354 602 338 582 334 556 C354 450 324 326 300 262 C292 296 268 320 236 336 C216 336 204 324 204 306 Z" stroke-width="2.4"/>
-          <path d="M272 84 C318 76 366 98 400 146 C428 186 446 244 452 306 C456 340 452 366 444 384" stroke-width="1.8"/>
-          <path d="M258 116 L246 48 L282 102 M286 102 L306 46 L318 116" stroke-width="1.8"/>
-          <path d="M752 374 C812 350 856 322 880 292 C918 244 944 206 951 157" stroke-width="2"/>
-          <path d="M969 159 C962 210 944 252 916 296 C880 352 826 396 776 434" stroke-width="2"/>
-          <path d="M896 336 L978 262 M926 286 L972 176 M880 352 L964 300" stroke-width="1.6" opacity=".8"/>
-          <path d="M382 569 L379 711 L379 819 L363 850 M362 575 L359 717 L359 825 L335 850 M768 554 L815 706 L797 818 L782 850 M797 552 L844 704 L826 816 L816 850" stroke-width="3.4"/>
-          <path d="M470 412 C494 288 556 132 700 -30 C790 -230 828 -282 848 -290 C934 -238 998 -130 1004 8 C1006 96 976 168 930 200 C860 244 800 300 740 350 C680 396 560 456 508 478 C480 492 462 458 470 412 Z" stroke-width="2.4"/>
-          <path d="M700 -30 L848 -290 M702 -16 L966 -169 M706 18 L1004 8 M694 58 L940 178 M600 106 L821 145 M558 174 L747 266 M526 240 L667 367" stroke-width="1.5" opacity=".72"/>
-        </svg>
-      </div>
-    <div class="hero__copy">
-      <p class="label">( PÉGASO ) &mdash; ANÁLISE DE MARCHA + OLIMPO</p>
-      <h1 class="hero__title">Seu cavalo não precisa de mais fotos.<br><em>Precisa ser eternizado.</em></h1>
-      <p class="hero__lead">Medimos cada tempo da marcha em 60 quadros por segundo e transformamos o resultado num dossiê digno do animal — dentro do Olimpo, o álbum virtual do seu haras.</p>
-      <div class="hero__actions">
-        <a class="btn btn--gold" href="#marcha">VER A MARCHA</a>
-        <a class="btn" href="#olimpo">CONHECER O OLIMPO</a>
-      </div>
-      <p class="hero__meta"><span>+40 HARAS</span><span>ABCCMM</span><span>LGPD</span></p>
-    </div>
-    <span class="hero__scroll" aria-hidden="true">ROLE<i></i></span>
-  </section>
-
-  <!-- ( 02 ) CENA DA MARCHA — SCROLLTELLING -->
-  <section class="gait" id="marcha">
-    <div class="gait__pin">
-      <div class="wrap gait__grid">
-        <div class="gait__left">
-          <p class="label">( A MARCHA )</p>
-          <h2 class="gait__title">A precisão que o olho <em>treinado sente</em> — e o papel nunca provou.</h2>
-          <ul class="counters" id="counters">
-            <li><span class="counter" data-to="4">0</span><span class="counter__cap">ANDAMENTOS MAPEADOS</span></li>
-            <li><span class="counter" data-to="60">0</span><span class="counter__cap">QUADROS POR SEGUNDO</span></li>
-            <li><span class="counter" data-to="12">0</span><span class="counter__cap">ARTICULAÇÕES RASTREADAS</span></li>
-          </ul>
-          <p class="gait__note">Marcha batida, picada e de centro. O Pégaso separa o que é diagonal do que é lateral, mede a sobrepegada e devolve um laudo assinado — em minutos, na beira da pista.</p>
+  <div class="zona" id="zonaA">
+    <!-- ( 1 ) ABERTURA -->
+    <section class="cena" id="inicio" data-cena="heroi">
+      <div class="cena__texto">
+        <p class="rotulo">( PÉGASO ) ANÁLISE DE MARCHA DO MANGALARGA MARCHADOR</p>
+        <h1><span class="junto">O olho treinado sente</span> <span class="junto">o tríplice apoio.</span> <strong>O Pégaso mostra.</strong></h1>
+        <p class="cena__lead">A partir de um vídeo do seu Marchador em marcha, o Pégaso encontra, quadro a quadro, os instantes em que três cascos tocam o chão.</p>
+        <div class="acoes">
+          <a class="botao botao--ouro" href="#passada">VER A PASSADA QUADRO A QUADRO</a>
+          <a class="botao" href="mailto:pegaso@rebird.ia.br?subject=Quero%20medir%20a%20marcha%20do%20meu%20Marchador">ESCREVER PARA O PÉGASO</a>
         </div>
+        <p class="apoio">FEITO NO BRASIL, PARA O MANGALARGA MARCHADOR</p>
+        <p class="role" aria-hidden="true">ROLE</p>
+      </div>
+    </section>
 
-        <div class="gait__right">
-          <div class="phone" role="img" aria-label="Celular exibindo o laudo de marcha do animal sendo gerado pelo Pégaso">
-            <div class="phone__notch" aria-hidden="true"></div>
-            <div class="phone__screen">
-              <div class="rep">
-                <div class="rep__head">
-                  <span class="label">( LAUDO )</span>
-                  <span class="rep__id">MM-2019-44872</span>
-                </div>
-                <h3 class="rep__name">Relâmpago do Vale</h3>
-                <div class="rep__bars">
-                  <div class="rep__row"><span>DIAGONAL DIREITA</span><span class="rep__track"><i data-fill="86"></i></span><b>86</b></div>
-                  <div class="rep__row"><span>DIAGONAL ESQUERDA</span><span class="rep__track"><i data-fill="82"></i></span><b>82</b></div>
-                  <div class="rep__row"><span>TRÍPLICE APOIO</span><span class="rep__track"><i data-fill="68"></i></span><b>68</b></div>
-                  <div class="rep__row"><span>SOBREPEGADA</span><span class="rep__track"><i data-fill="74"></i></span><b>74</b></div>
-                  <div class="rep__row"><span>REGULARIDADE</span><span class="rep__track"><i data-fill="93"></i></span><b>93</b></div>
-                </div>
-                <div class="rep__skel">
-                  <span class="label">( ARTICULAÇÕES )</span>
-<svg viewBox="180 30 830 860" class="skel" aria-hidden="true" focusable="false">
-                    <g class="skel__wire" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round">
-                      <path d="M204 306 C222 236 248 166 271 105 C352 110 410 238 438 380 C452 372 466 350 490 358 C540 384 582 414 628 420 C674 426 712 400 748 382 C776 372 800 376 816 392 C826 404 834 430 836 464 C840 508 830 546 808 570 C786 588 762 592 738 584 C698 596 646 606 588 610 C520 614 440 616 380 612 C354 602 338 582 334 556 C354 450 324 326 300 262 C292 296 268 320 236 336 C216 336 204 324 204 306 Z" stroke-width="8"/>
-                      <path d="M382 569 L379 711 L379 819 L363 850 M362 575 L359 717 L359 825 L335 850 M768 554 L815 706 L797 818 L782 850 M797 552 L844 704 L826 816 L816 850 M764 404 L846 372 L896 332 L934 278 L956 216 L960 158" stroke-width="15"/>
-                    </g>
-                    <g class="skel__joints" id="gaitJoints"><circle cx="271" cy="105" r="17"/><circle cx="300" cy="262" r="17"/><circle cx="490" cy="358" r="17"/><circle cx="748" cy="382" r="17"/><circle cx="382" cy="569" r="17"/><circle cx="379" cy="711" r="17"/><circle cx="379" cy="819" r="17"/><circle cx="362" cy="575" r="17"/><circle cx="768" cy="554" r="17"/><circle cx="815" cy="706" r="17"/><circle cx="797" cy="818" r="17"/><circle cx="836" cy="464" r="17"/></g>
-                  </svg>
-                </div>
-                <div class="rep__verdict">
-                  <span class="label">( CLASSIFICAÇÃO )</span>
-                  <strong id="repVerdict">MARCHA BATIDA</strong>
-                </div>
-                <div class="rep__progress">
-                  <span class="rep__ptrack"><i id="repProgress"></i></span>
-                  <span class="rep__pnum" id="repPercent">0%</span>
-                </div>
-                <p class="rep__status" id="repStatus">PROCESSANDO QUADROS…</p>
-              </div>
-            </div>
+    <!-- ( 2 ) A PASSADA -->
+    <section class="cena" id="passada" data-cena="passada">
+      <div class="cena__texto">
+        <p class="rotulo">( A PASSADA )</p>
+        <h2>Três cascos no chão, por um instante.</h2>
+        <p class="cena__corpo">Na marcha, batida ou picada, o Mangalarga Marchador avança em quatro tempos. Os apoios se alternam entre dois cascos do mesmo lado e dois cascos em diagonal. Na troca de um para o outro, há um instante em que três cascos tocam o chão ao mesmo tempo. Esse instante é o tríplice apoio.</p>
+        <p class="cena__corpo">Ele dura uma fração de segundo. Quem acompanha a raça aprende a senti-lo na pista. Apontar o quadro exato em que ele acontece é trabalho para a câmera.</p>
+        <div class="quadros" id="quadros" role="group" aria-label="Uma passada de marcha dividida em quadros. No quadro em destaque, três cascos tocam o chão.">
+          <p class="quadros__estado">
+            <span class="legenda" id="legenda"><b>TRÍPLICE APOIO</b> &middot; três cascos no chão</span>
+            <span class="contador" id="contador">QUADRO 01 DE 24</span>
+          </p>
+          <div class="quadros__botoes">
+            <button type="button" id="qAnterior">QUADRO ANTERIOR</button>
+            <button type="button" id="qProximo">PRÓXIMO QUADRO</button>
+            <button type="button" id="qMovimento">VER EM MOVIMENTO</button>
           </div>
-          <button class="btn btn--sm" type="button" id="replayBtn">VER DE NOVO</button>
+          <p class="micro">Demonstração desenhada. Os tempos de apoio desta passada são ilustrativos e não vêm da medida de um animal.</p>
         </div>
       </div>
-    </div>
-  </section>
+    </section>
+  </div>
 
-  <!-- ( 03 ) LETREIRO DO PLANTEL -->
-  <section class="marquee" aria-label="Destaques do Pégaso">
-    <div class="marquee__row" id="marquee">
-      <ul class="marquee__list">
-        <li>+40 HARAS ATENDIDOS</li><li aria-hidden="true">&bull;</li>
-        <li>MARCHA BATIDA E PICADA</li><li aria-hidden="true">&bull;</li>
-        <li>EXPORTAÇÃO EM PDF</li><li aria-hidden="true">&bull;</li>
-        <li>QR CODE POR ANIMAL</li><li aria-hidden="true">&bull;</li>
-        <li>LGPD</li><li aria-hidden="true">&bull;</li>
-      </ul>
-    </div>
-  </section>
+  <div class="entre">
+    <!-- ( 3 ) COMO FUNCIONA -->
+    <section class="corrida" id="como">
+      <div class="miolo">
+        <p class="rotulo">( COMO FUNCIONA )</p>
+        <h2>Do vídeo à medida, <strong>em três passos.</strong></h2>
+        <ol class="tres">
+          <li><h3><span>1.</span> Você grava.</h3><p>Um vídeo do animal em marcha.</p></li>
+          <li><h3><span>2.</span> O Pégaso lê quadro a quadro.</h3><p>Ele percorre o vídeo inteiro e marca cada instante de tríplice apoio.</p></li>
+          <li><h3><span>3.</span> Você recebe o relatório.</h3><p>A medida da marcha fica registrada e vai para a ficha do animal, no Olimpo.</p></li>
+        </ol>
+      </div>
+    </section>
 
-  <!-- ( 04 ) OLIMPO — FICHA DE CAMPEÃO -->
-  <section class="olimpo" id="olimpo">
-    <div class="wrap">
-      <header class="sec__head">
-        <p class="label">( OLIMPO )</p>
-        <h2 class="sec__title">Uma ficha que vale <em>uma visita ao haras</em>.</h2>
-        <p class="sec__lead">Cada animal ganha uma página própria, compartilhável por link ou QR code, com pedigree, laudo de marcha e galeria de conquistas.</p>
-      </header>
-
-      <article class="dossie">
-        <div class="dossie__portrait">
-          <img src="https://images.unsplash.com/photo-1566762492163-271805d66b63?w=1600&q=80"
-               alt="Retrato em contraluz de um cavalo de pelagem escura, cabeça erguida" width="1600" height="2000" loading="lazy" decoding="async">
-          <span class="dossie__medal" aria-hidden="true">CAMPEÃO</span>
+    <!-- ( 4 ) O RELATÓRIO -->
+    <section class="corrida" id="relatorio">
+      <div class="miolo">
+        <p class="rotulo">( O RELATÓRIO )</p>
+        <h2>O que o relatório diz, <strong>e o que ele não diz.</strong></h2>
+        <div class="dois">
+          <div><h3>O que ele diz</h3><p>Com que frequência o tríplice apoio aparece na marcha do animal, ao longo do vídeo analisado.</p></div>
+          <div><h3>O que ele não diz</h3><p>O relatório não é julgamento oficial e não substitui o juiz da associação. Também não é exame veterinário. Ele documenta a marcha para a criação, a seleção e a apresentação do animal.</p></div>
         </div>
+      </div>
+    </section>
+  </div>
 
-        <div class="dossie__body">
-          <p class="label">( FICHA DE CAMPEÃO Nº 001 )</p>
-          <h3 class="dossie__name">Relâmpago <em>do Vale</em></h3>
-          <p class="dossie__sub">MANGALARGA MARCHADOR &mdash; HARAS SANTA CLARA, OLIVEIRA / MG</p>
+  <div class="zona" id="zonaB">
+    <!-- ( 4-B ) A MEDIDA DO CORPO -->
+    <section class="cena" id="medida" data-cena="medida">
+      <div class="cena__texto">
+        <p class="rotulo">( A MEDIDA DO CORPO )</p>
+        <h2>O corpo medido pela própria cabeça.</h2>
+        <p class="cena__lead">C é o comprimento da cabeça. As marcas contam quantas cabeças cabem no pescoço, no dorso e na garupa.</p>
+        <p class="micro">Medidas de referência: machos campeões nacionais da raça, em Santiago, 2013, tese da Escola de Veterinária da UFMG.</p>
+      </div>
+    </section>
 
-          <dl class="stats">
-            <div class="stat"><dt>PELAGEM</dt><dd>Tordilho negro</dd></div>
-            <div class="stat"><dt>NASCIMENTO</dt><dd>12.03.2019</dd></div>
-            <div class="stat"><dt>REGISTRO ABCCMM</dt><dd>MM-2019-44872</dd></div>
-            <div class="stat"><dt>MARCHA</dt><dd>Batida &mdash; 4 tempos</dd></div>
+    <!-- ( 5 ) OLIMPO -->
+    <section class="cena" id="olimpo" data-cena="olimpo">
+      <div class="cena__texto">
+        <p class="rotulo">( OLIMPO )</p>
+        <h2>Uma ficha que vale <strong>uma visita ao haras.</strong></h2>
+        <p class="cena__lead">No Olimpo, cada animal tem uma página própria: origem, fotos, fatos marcantes e a medida da marcha. Você compartilha por link ou QR code e exporta em PDF.</p>
+      </div>
+    </section>
+  </div>
+
+  <div class="entre">
+    <!-- a ficha de demonstração -->
+    <section class="corrida ficha" id="ficha">
+      <div class="miolo">
+        <article class="dossie" aria-label="Ficha de demonstração de um animal no Olimpo">
+          <header class="dossie__topo">
+            <p class="selo">FICHA DE DEMONSTRAÇÃO</p>
+            <h3>Relâmpago do Vale</h3>
+            <p class="micro">Animal fictício, para mostrar o formato da ficha.</p>
+          </header>
+          <dl class="dados">
+            <div><dt>RAÇA</dt><dd>Mangalarga Marchador</dd></div>
+            <div><dt>PELAGEM</dt><dd>Tordilho negro</dd></div>
+            <div><dt>NASCIMENTO</dt><dd>12.03.2019</dd></div>
+            <div><dt>PAI</dt><dd>Tufão da Serra Azul</dd></div>
+            <div><dt>MÃE</dt><dd>Estrela do Vale Encantado</dd></div>
+            <div><dt>REGISTRO</dt><dd>000000</dd></div>
           </dl>
-
-          <div class="pedigree">
-            <div class="ped__card">
-              <span class="label">( PAI )</span>
-              <p class="ped__name">Tufão da Serra Azul</p>
-              <p class="ped__meta">MM-2012-19004 &mdash; Campeão Nacional 2016</p>
+          <footer class="dossie__pe">
+            <svg class="qr" id="qr" viewBox="0 0 25 25" role="img" aria-label="QR code de exemplo, sem destino."></svg>
+            <div>
+              <p class="rotulo">( ACESSO DIRETO )</p>
+              <p>Cole o QR no cabresto, no catálogo do leilão ou na porteira da baia. Quem apontar a câmera abre a ficha.</p>
             </div>
-            <span class="ped__line" aria-hidden="true"></span>
-            <div class="ped__card">
-              <span class="label">( MÃE )</span>
-              <p class="ped__name">Estrela do Vale Encantado</p>
-              <p class="ped__meta">MM-2013-27781 &mdash; Melhor Marcha 2017</p>
-            </div>
-          </div>
-        </div>
-      </article>
-
-      <div class="gallery" id="gallery">
-        <div class="gallery__head">
-          <p class="label">( CONQUISTAS )</p>
-          <div class="gallery__nav">
-            <button type="button" class="arrow" id="galPrev" aria-label="Conquista anterior">&#8592;</button>
-            <span class="gallery__idx"><b id="galIdx">01</b> / 05</span>
-            <button type="button" class="arrow" id="galNext" aria-label="Próxima conquista">&#8594;</button>
-          </div>
-        </div>
-        <div class="gallery__viewport">
-          <ul class="gallery__track" id="galTrack">
-            <li class="slide">
-              <img src="https://images.unsplash.com/photo-1559074146-dc8753ff8155?w=1600&q=80" alt="Close do garanhão com arreio, em pé sobre o gramado" width="1600" height="1067" loading="lazy" decoding="async">
-              <p class="slide__cap"><span>EXPOSIÇÃO NACIONAL, 2025</span><b>Campeão da marcha batida</b></p>
-            </li>
-            <li class="slide">
-              <img src="https://images.unsplash.com/photo-1670212433014-b2435aca06a4?w=1600&q=80" alt="Juba do cavalo ao vento durante o deslocamento" width="1600" height="1067" loading="lazy" decoding="async">
-              <p class="slide__cap"><span>COPA MINAS, 2024</span><b>Melhor conjunto do haras</b></p>
-            </li>
-            <li class="slide">
-              <img src="https://images.unsplash.com/photo-1553284965-5dd8352ff1bd?w=1600&q=80" alt="Cavalo a galope em campo aberto" width="1600" height="1067" loading="lazy" decoding="async">
-              <p class="slide__cap"><span>LEILÃO ESTRELA, 2024</span><b>Maior lance da noite</b></p>
-            </li>
-            <li class="slide">
-              <img src="https://images.unsplash.com/photo-1504310977373-186d29f99322?w=1600&q=80" alt="Crina do animal iluminada em contraluz dourada" width="1600" height="1067" loading="lazy" decoding="async">
-              <p class="slide__cap"><span>REGIONAL SUDESTE, 2023</span><b>Reservado de campeão</b></p>
-            </li>
-            <li class="slide">
-              <img src="https://images.unsplash.com/photo-1598362042346-70c59713811f?w=1600&q=80" alt="Silhuetas de cavalos recortadas contra o pôr do sol" width="1600" height="1067" loading="lazy" decoding="async">
-              <p class="slide__cap"><span>MORFOLOGIA, 2023</span><b>Nota 9,4 em conformação</b></p>
-            </li>
-          </ul>
-        </div>
-      </div>
-
-      <footer class="dossie__foot">
-        <div class="qr">
-          <div class="qr__code" id="qrCode" role="img" aria-label="QR code de exemplo que leva à ficha do animal no Olimpo"></div>
-          <div class="qr__text">
-            <p class="label">( ACESSO DIRETO )</p>
-            <p>Cole o QR no cabresto, no catálogo do leilão ou na porteira da baia. Quem apontar a câmera vê a ficha completa em dois segundos.</p>
-          </div>
-        </div>
-        <button class="btn btn--gold" type="button" id="pdfBtn" data-label="EXPORTAR PARA PDF">EXPORTAR PARA PDF</button>
-      </footer>
-    </div>
-  </section>
-
-  <!-- ( 05 ) COMPARATIVO -->
-  <section class="versus" id="comparativo">
-    <div class="wrap">
-      <header class="sec__head">
-        <p class="label">( COMPARATIVO )</p>
-        <h2 class="sec__title">O mesmo animal, <em>duas histórias</em>.</h2>
-      </header>
-
-      <div class="vs__grid">
-        <article class="vs__card">
-          <p class="label">( SEM PÉGASO )</p>
-          <p class="vs__big" data-count="18" data-suffix="%">0%</p>
-          <p class="vs__bigcap">DOS INTERESSADOS PEDEM UMA SEGUNDA VISITA</p>
-          <ul class="vs__rows">
-            <li><span>Apresentar um animal</span><b>3 dias de agenda</b></li>
-            <li><span>Prova da marcha</span><b>Vídeo de celular</b></li>
-            <li><span>Pedigree</span><b>Pasta de papel</b></li>
-            <li><span>Alcance do plantel</span><b>Quem vem ao haras</b></li>
-          </ul>
-          <div class="bar"><i style="width:28%"></i></div>
-          <p class="vs__barcap">VALOR PERCEBIDO &mdash; 28</p>
-        </article>
-
-        <article class="vs__card vs__card--win">
-          <p class="label label--gold">( COM PÉGASO )</p>
-          <p class="vs__big vs__big--gold" data-count="63" data-suffix="%">0%</p>
-          <p class="vs__bigcap">DOS INTERESSADOS PEDEM UMA SEGUNDA VISITA</p>
-          <ul class="vs__rows">
-            <li><span>Apresentar um animal</span><b>8 segundos e um link</b></li>
-            <li><span>Prova da marcha</span><b>Laudo em 4 andamentos</b></li>
-            <li><span>Pedigree</span><b>Ficha viva no Olimpo</b></li>
-            <li><span>Alcance do plantel</span><b>Qualquer criador do país</b></li>
-          </ul>
-          <div class="bar bar--win"><i style="width:94%"></i></div>
-          <p class="vs__barcap">VALOR PERCEBIDO &mdash; 94</p>
+          </footer>
         </article>
       </div>
+    </section>
 
-      <p class="vs__close">O plantel é o mesmo. <em>O valor percebido, não.</em></p>
-    </div>
-  </section>
-
-  <!-- ( 06 ) CALCULADORA DE VALORIZAÇÃO -->
-  <section class="calc" id="planos">
-    <div class="wrap calc__grid">
-      <div class="calc__intro">
-        <p class="label">( VALORIZAÇÃO )</p>
-        <h2 class="sec__title">Quanto o seu plantel <em>deixa na mesa</em>?</h2>
-        <p class="sec__lead">Ajuste os controles com os números reais do seu haras. A conta é simples e conservadora — e é o começo de uma conversa, não o fim dela.</p>
-        <ul class="calc__notes">
-          <li><span>( A )</span>Partimos do valor médio que você mesmo informa, sem inflar tabela.</li>
-          <li><span>( B )</span>A faixa vai de 4% a 12%, conforme o quanto o plantel já está documentado.</li>
-          <li><span>( C )</span>Não entra no cálculo o ganho de alcance comercial fora do estado.</li>
-        </ul>
+    <!-- ( 6 ) DÚVIDAS -->
+    <section class="corrida faq" id="duvidas">
+      <div class="miolo faq__grade">
+        <header>
+          <p class="rotulo">( DÚVIDAS )</p>
+          <h2>Perguntas de quem cria Marchador.</h2>
+        </header>
+        <div class="faq__lista">
+          <details><summary>O que é tríplice apoio?</summary><p>É o instante da marcha em que três cascos tocam o chão ao mesmo tempo. Ele acontece na troca entre o apoio lateral e o apoio diagonal.</p></details>
+          <details><summary>Funciona para marcha batida e picada?</summary><p>Sim. O tríplice apoio existe nas duas, e é ele que o Pégaso procura.</p></details>
+          <details><summary>O relatório substitui o julgamento oficial?</summary><p>Não. Ele documenta a marcha para a criação, a seleção e a apresentação do animal. O julgamento continua com a associação e os seus juízes.</p></details>
+        </div>
       </div>
+    </section>
+  </div>
 
-      <form class="calc__panel" id="calcForm" novalidate>
-        <div class="field">
-          <label for="animais">ANIMAIS NO PLANTEL</label>
-          <output class="field__out" id="animaisOut" for="animais">24</output>
-          <input type="range" id="animais" name="animais" min="1" max="200" step="1" value="24">
+  <div class="zona" id="zonaC">
+    <!-- ( 7 ) FECHO -->
+    <section class="cena cena--fecho" id="contato" data-cena="fecho">
+      <div class="cena__texto">
+        <p class="rotulo">( OLIMPO )</p>
+        <h2>Todo grande cavalo merece <strong>um lugar no Olimpo.</strong></h2>
+        <p class="cena__lead">Comece pelo animal de vitrine do seu haras. Escreva e diga quem ele é.</p>
+        <div class="acoes">
+          <a class="botao botao--ouro" href="mailto:pegaso@rebird.ia.br?subject=Quero%20medir%20a%20marcha%20do%20meu%20Marchador">ESCREVER PARA O PÉGASO</a>
         </div>
-
-        <div class="field">
-          <label for="valor">VALOR MÉDIO POR ANIMAL (R$)</label>
-          <output class="field__out" id="valorOut" for="valor">R$ 60.000</output>
-          <input type="range" id="valor" name="valor" min="5000" max="500000" step="5000" value="60000">
-        </div>
-
-        <fieldset class="chips">
-          <legend>DOCUMENTAÇÃO ATUAL</legend>
-          <div class="chips__row">
-            <button type="button" class="chip is-on" data-uplift="0.12" aria-pressed="true">NENHUMA</button>
-            <button type="button" class="chip" data-uplift="0.08" aria-pressed="false">FOTOS SOLTAS</button>
-            <button type="button" class="chip" data-uplift="0.04" aria-pressed="false">ÁLBUM COMPLETO</button>
-          </div>
-        </fieldset>
-
-        <div class="calc__result">
-          <p class="label">( POTENCIAL DE VALORIZAÇÃO )</p>
-          <p class="calc__value" id="calcValue" aria-live="polite">R$ 172.800</p>
-          <p class="calc__sub">Sobre um plantel avaliado hoje em <b id="calcBase">R$ 1.440.000</b>.</p>
-        </div>
-
-        <p class="calc__disc">Estimativa, não promessa. O número depende de pedigree, resultados em pista, condição do animal e da negociação entre criadores.</p>
-      </form>
-    </div>
-  </section>
-
-  <!-- ( 07 ) CREDENCIAIS -->
-  <section class="creds">
-    <div class="wrap">
-      <header class="sec__head">
-        <p class="label">( CREDENCIAIS )</p>
-        <h2 class="sec__title">Por que os haras <em>confiam o plantel</em> ao Pégaso.</h2>
-      </header>
-      <ol class="creds__grid">
-        <li class="cred"><span class="cred__dash" aria-hidden="true"></span><p class="label">( 01 )</p><h3>Registro genealógico integrado</h3><p>Pedigree, registro ABCCMM e histórico de exposições vêm juntos na ficha — sem redigitar nada.</p></li>
-        <li class="cred"><span class="cred__dash" aria-hidden="true"></span><p class="label">( 02 )</p><h3>Dados protegidos (LGPD)</h3><p>Você decide o que é público, o que é por link e o que nunca sai do haras. Revogável a qualquer momento.</p></li>
-        <li class="cred"><span class="cred__dash" aria-hidden="true"></span><p class="label">( 03 )</p><h3>Análise validada em pista</h3><p>O modelo foi conferido contra o olho de juízes credenciados em provas oficiais de marcha.</p></li>
-        <li class="cred"><span class="cred__dash" aria-hidden="true"></span><p class="label">( 04 )</p><h3>Suporte 1x1 com o haras</h3><p>Um especialista acompanha a captação dos primeiros animais e revisa as fichas com você.</p></li>
-      </ol>
-    </div>
-  </section>
-
-  <!-- ( 08 ) FAQ -->
-  <section class="faq" id="faq">
-    <div class="wrap faq__grid">
-      <header class="faq__head">
-        <p class="label">( DÚVIDAS )</p>
-        <h2 class="sec__title">O que os criadores <em>sempre perguntam</em>.</h2>
-      </header>
-      <div class="faq__list">
-        <details><summary><span>Funciona para marcha batida e picada?</span><i aria-hidden="true"></i></summary><div class="faq__a"><p>Sim. O Pégaso classifica batida, picada e os intermediários de centro, separando o apoio diagonal do lateral quadro a quadro. O laudo traz a classificação e a regularidade dos tempos.</p></div></details>
-        <details><summary><span>E se eu não tiver fotos profissionais?</span><i aria-hidden="true"></i></summary><div class="faq__a"><p>A captação é feita com celular, seguindo um roteiro curto que enviamos. Nossa equipe trata o material e monta a ficha. Se você já tiver acervo fotográfico, ele entra na galeria de conquistas.</p></div></details>
-        <details><summary><span>Quem vê o álbum do meu animal?</span><i aria-hidden="true"></i></summary><div class="faq__a"><p>Só quem você autorizar. Cada ficha pode ser pública, restrita a quem tem o link ou privada. O acesso é revogável a qualquer momento e todo compartilhamento fica registrado.</p></div></details>
-        <details><summary><span>Quanto tempo leva para o laudo ficar pronto?</span><i aria-hidden="true"></i></summary><div class="faq__a"><p>Minutos após o envio do vídeo. Na prática, o criador termina a apresentação na pista e já recebe o laudo no celular, pronto para exportar em PDF.</p></div></details>
-        <details><summary><span>O laudo substitui o julgamento oficial?</span><i aria-hidden="true"></i></summary><div class="faq__a"><p>Não. Ele documenta e sustenta o que o juiz vê — é uma ferramenta de criação, seleção e apresentação comercial, não um substituto do julgamento da associação.</p></div></details>
-        <details><summary><span>Posso levar meu plantel inteiro para o Olimpo?</span><i aria-hidden="true"></i></summary><div class="faq__a"><p>Pode. A implantação é feita em lotes, começando pelos animais de vitrine. O especialista responsável pelo seu haras define o ritmo com você.</p></div></details>
+        <p class="micro micro--solta">Abre o seu e-mail, já endereçado ao Pégaso.</p>
       </div>
-    </div>
-  </section>
-
-  <!-- ( 09 ) ENCERRAMENTO -->
-  <section class="end" id="contato">
-    <!-- A cena do final é longa e o miolo fica grudado (sticky): dá espaço
-         de rolagem para empinar, bater a asa, virar raio e recompor a
-         constelação, sem um segundo pin de ScrollTrigger. -->
-    <div class="end__sticky">
-    <img class="end__bg" src="https://images.unsplash.com/photo-1598362042346-70c59713811f?w=1600&q=80"
-         alt="Silhuetas de cavalos recortadas contra o céu no fim da tarde" width="1600" height="1067" loading="lazy" decoding="async">
-    <div class="end__inner">
-      <p class="label">( OLIMPO )</p>
-      <h2 class="end__title">Todo grande cavalo merece <em>um lugar no Olimpo</em>.</h2>
-      <p class="end__lead">Comece pelo animal de vitrine do seu haras. Em uma semana ele tem laudo, ficha e QR code.</p>
-      <a class="btn btn--gold" href="mailto:pegaso@rebird.ia.br?subject=Quero%20conhecer%20o%20P%C3%A9gaso">FALAR COM O PÉGASO</a>
-    </div>
-    </div>
-  </section>
+    </section>
+  </div>
 </main>
 
-<footer class="foot">
-  <div class="foot__card">
-    <div class="foot__top">
-      <div class="foot__brand">
-        <p class="foot__logo">Pégaso</p>
-        <p class="foot__tag">Análise de marcha equina &amp; o Olimpo — o álbum virtual dos cavalos de elite.</p>
-      </div>
-      <a class="btn btn--gold" href="mailto:pegaso@rebird.ia.br?subject=Quero%20conhecer%20o%20P%C3%A9gaso">FALAR COM O PÉGASO</a>
+<footer class="rodape">
+  <div class="miolo rodape__grade">
+    <div class="rodape__sobre">
+      <p class="rodape__marca">Pégaso</p>
+      <p class="rodape__frase">Análise de marcha do Mangalarga Marchador, com o tríplice apoio encontrado quadro a quadro. E o Olimpo, a ficha de cada animal.</p>
+      <a class="botao botao--ouro" href="mailto:pegaso@rebird.ia.br?subject=Quero%20medir%20a%20marcha%20do%20meu%20Marchador">ESCREVER PARA O PÉGASO</a>
     </div>
-
-    <div class="foot__cols">
-      <nav class="foot__col" aria-labelledby="fc1"><p class="label" id="fc1">( PRODUTO )</p>
-        <ul><li><a href="#marcha">Análise de marcha</a></li><li><a href="#marcha">Laudo em PDF</a></li><li><a href="#planos">Valorização</a></li><li><a href="#faq">Perguntas frequentes</a></li></ul>
-      </nav>
-      <nav class="foot__col" aria-labelledby="fc2"><p class="label" id="fc2">( OLIMPO )</p>
-        <ul><li><a href="#olimpo">Ficha de campeão</a></li><li><a href="#olimpo">Pedigree</a></li><li><a href="#olimpo">QR code por animal</a></li><li><a href="#olimpo">Galeria de conquistas</a></li></ul>
-      </nav>
-      <nav class="foot__col" aria-labelledby="fc3"><p class="label" id="fc3">( HARAS )</p>
-        <ul><li><a href="#comparativo">Comparativo</a></li><li><a href="#contato">Implantação</a></li><li><a href="#contato">Suporte 1x1</a></li><li><a href="#contato">Privacidade e LGPD</a></li></ul>
-      </nav>
-    </div>
-
-    <div class="foot__base">
-      <span>© 2026 Pégaso</span>
-      <span>FEITO NO BRASIL, PARA O MANGALARGA MARCHADOR</span>
-    </div>
+    <nav aria-label="A marcha">
+      <p class="rotulo">( A MARCHA )</p>
+      <a href="#passada">A passada</a>
+      <a href="#como">Como funciona</a>
+      <a href="#relatorio">O relatório</a>
+    </nav>
+    <nav aria-label="Olimpo">
+      <p class="rotulo">( OLIMPO )</p>
+      <a href="#ficha">A ficha</a>
+      <a href="#ficha">QR code por animal</a>
+      <a href="#olimpo">Exportação em PDF</a>
+    </nav>
+    <nav aria-label="Contato">
+      <p class="rotulo">( CONTATO )</p>
+      <a href="mailto:pegaso@rebird.ia.br?subject=Quero%20medir%20a%20marcha%20do%20meu%20Marchador">Escrever para o Pégaso</a>
+      <a href="#duvidas">Dúvidas</a>
+    </nav>
   </div>
+  <p class="miolo rodape__base">© Pégaso &middot; FEITO NO BRASIL, PARA O MANGALARGA MARCHADOR</p>
 </footer>
 
-<!-- app.js vem primeiro de propósito: scripts "defer" executam na ordem em que
-     aparecem, então isto faz o portão do haras começar a contar sem esperar o
-     download das bibliotecas. O restante da página só é montado no
-     DOMContentLoaded, que o navegador dispara depois de todos os "defer". -->
-<script src="js/app.js" defer></script>
-<script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js" defer></script>
-<script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/gsap.min.js" defer></script>
-<script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/ScrollTrigger.min.js" defer></script>
-<script src="https://cdn.jsdelivr.net/npm/lenis@1.1.13/dist/lenis.min.js" defer></script>
+<script type="module" src="js/app.js"></script>
 </body>
 </html>
