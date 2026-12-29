@@ -58,8 +58,9 @@ letra acompanha a largura: numa tela de 930 px, corpo de 25 px e título de 76 p
 3. Como funciona, em três passos
 4. O relatório: o que diz e o que não diz
 5. A medida do corpo, pela cabeça (cotas do molde)
-6. Olimpo: na chegada dele o cavalo deixa a marcha, corre, salta e ganha asas; alado,
-   pousa e acompanha a ficha de demonstração
+6. Olimpo: a cena fica presa na tela. O cavalo deixa a marcha, corre, salta, ganha
+   asas e sobe através das nuvens até um céu de entardecer, onde o nome «Olimpo»
+   aparece. Na saída anoitece, ele pousa e acompanha a ficha de demonstração
 7. Fecho, com o único convite da página: o cavalo alado levanta voo, vira raio e
    depois a constelação de Pégaso
 
@@ -89,16 +90,50 @@ faixa ao pé da tela, com 36% da altura, e o texto corre por cima dela.
 
 A corrida só existe na chegada do Olimpo; antes dela é marcha, sem tempo de suspensão.
 
-1. Na chegada do Olimpo ele sai da medida em marcha, passa à corrida (quatro batidas
-   e um tempo de suspensão; é desenho, não medida), salta sem parar e ganha asas no ar.
-   As asas só terminam de abrir com o texto no lugar.
-2. Na chegada da ficha ele desce, recolhe as asas sobre o dorso e volta a marchar,
-   antes de a ficha subir até ele.
+1. Na chegada do Olimpo ele sai da medida em marcha e passa à corrida (quatro batidas
+   e um tempo de suspensão; é desenho, não medida) enquanto o texto da medida sobe.
+   Então a tela fica presa: a cena tem 300% da altura da janela, ou seja, duas janelas
+   de rolagem com a tela parada. Nelas ele salta sem parar, ganha asas e sobe até o
+   alto da tela; a linha de terra fica onde está, cai para fora da tela e some. O céu
+   chega de cima (ver «O céu do Olimpo») e só com ele no lugar o nome aparece.
+2. Na saída da cena anoitece. Ele desce até a faixa do chão, recolhe as asas sobre o
+   dorso e volta a marchar, antes de a ficha subir até ele. A ficha, o fecho e o resto
+   da página seguem no fundo escuro.
 3. No fecho o texto fica preso e a passagem é longa (250% da altura da janela): ele
    para, abre as asas e sai do chão; o desenho se desfaz em pontos, os pontos caem num
    raio que toca a linha de terra e do raio saem para o asterismo de Pégaso (o Grande
    Quadrado, o pescoço até Enif e as patas dianteiras), com as mesmas estrelas e
    linhas do site atual. Tudo é função da rolagem: parar de rolar detém a metamorfose.
+
+### O céu do Olimpo
+
+É a única quebra de cor da página, e pertence só à abertura do Olimpo. Um canvas
+próprio (`#ceu`), atrás do texto, desenhado num fragment shader, sem imagem nem
+biblioteca. A sequência é função da rolagem:
+
+1. o teto de nuvens desce sobre a noite da página;
+2. a tela atravessa a nuvem (bruma que passa para baixo);
+3. a tela sai por cima dela: os bancos de nuvem caem, um a um, e a linha do horizonte,
+   acesa, desce até o lugar, abaixo do texto.
+
+No lugar: do âmbar, junto do horizonte, ao índigo, com fiapos de nuvem alta, as
+primeiras estrelas e um mar de nuvens em bancos, os distantes acesos, os próximos à
+sombra, com a borda de cima em contraluz. O sol fica atrás do cavalo. Por trás do
+texto o céu fica liso. Na saída, o alto escurece primeiro e o horizonte por último.
+
+Sobre o céu o cavalo continua em traço claro. O corpo deixa de ser opaco na cor do
+fundo e passa a escurecer o que está atrás dele (50%), para não virar um recorte.
+Na tela alta, a faixa do pé sai enquanto a cena está presa (o texto ocupa a metade de
+baixo da tela e o cavalo, a de cima) e volta, repetindo o céu, quando a cena se solta.
+
+Contraste medido em capturas, com a cena no lugar, em 930x1555, 768x1024, 390x844,
+360x640, 412x589, 1440x900 e 1280x600: texto de 6,2:1 para cima (o parágrafo, no ponto
+mais claro do fundo; nome e subtítulo acima de 10:1); o traço do cavalo contra o céu,
+mediana entre 6,7:1 e 8,4:1. Em 1440x900, 1,5% da caixa do cavalo fica abaixo de 3:1,
+junto do clarão.
+
+Sem WebGL, o céu sai em faixas de cor paradas e o corpo do cavalo fica opaco. Com
+movimento reduzido, a sequência aparece em quadros parados, um por posição de rolagem.
 
 ### O ciclo de marcha
 

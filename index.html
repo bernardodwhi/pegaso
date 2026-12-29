@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Tríplice apoio do Mangalarga Marchador em vídeo | Pégaso</title>
 <meta name="description" content="O Pégaso analisa o vídeo da marcha do seu Mangalarga Marchador e mostra, quadro a quadro, cada tríplice apoio. A medida fica na ficha do animal, no Olimpo.">
-<meta name="claude:search" content="Página do Pégaso, aplicativo de análise de marcha para o Mangalarga Marchador. Um cavalo desenhado em traço fino marcha sobre uma linha de terra quando a página rola; o casco em apoio acende em ouro e um triângulo de luz liga os três cascos no chão: o tríplice apoio. A página segue com a passada lida quadro a quadro, como funciona em três passos, o que o relatório diz e o que não diz, a medida do corpo pela cabeça, e o Olimpo, em que o cavalo deixa a marcha, corre, salta e ganha asas, pousa para acompanhar a ficha de demonstração e, no fecho, levanta voo, vira raio e depois a constelação de Pégaso.">
+<meta name="claude:search" content="Página do Pégaso, aplicativo de análise de marcha para o Mangalarga Marchador. Um cavalo desenhado em traço fino marcha sobre uma linha de terra quando a página rola; o casco em apoio acende em ouro e um triângulo de luz liga os três cascos no chão: o tríplice apoio. A página segue com a passada lida quadro a quadro, como funciona em três passos, o que o relatório diz e o que não diz, a medida do corpo pela cabeça, e o Olimpo: o cavalo deixa a marcha e corre, a tela fica presa, ele salta, ganha asas e sobe através das nuvens até um céu de entardecer, onde o nome Olimpo aparece; depois anoitece, ele pousa para acompanhar a ficha de demonstração e, no fecho, levanta voo, vira raio e depois a constelação de Pégaso.">
 <meta name="theme-color" content="#0B0D10">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' fill='%230B0D10'/%3E%3Cpath d='M7 23 L16 8 L25 23 Z' fill='none' stroke='%23E6C87A' stroke-width='1.6' stroke-linejoin='round'/%3E%3Ccircle cx='7' cy='23' r='2' fill='%23E6C87A'/%3E%3Ccircle cx='16' cy='8' r='2' fill='%23E6C87A'/%3E%3Ccircle cx='25' cy='23' r='2' fill='%23E6C87A'/%3E%3C/svg%3E">
 <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -16,12 +16,14 @@
 <body>
 <a class="salto" href="#conteudo">Pular para o conteúdo</a>
 
+<!-- O céu do Olimpo: um entardecer acima das nuvens, atrás do texto. Só aparece na cena presa do Olimpo. -->
 <!-- O palco: um só cavalo atravessa as cenas. O desenho do cavalo sai num canvas; a linha de terra, os apoios, as cotas, o raio e a constelação, em outro. Na tela alta, a faixa do pé da tela fica por baixo dele. -->
+<canvas class="ceu" id="ceu" aria-hidden="true"></canvas>
 <div class="palco" id="palco" aria-hidden="true">
   <canvas id="pontos"></canvas>
   <canvas id="tracos"></canvas>
 </div>
-<div class="veu" id="veu" aria-hidden="true"></div>
+<div class="veu" id="veu" aria-hidden="true"><canvas id="veuCeu"></canvas></div>
 
 <header class="topo">
   <a class="topo__marca" href="#inicio" aria-label="Pégaso, início">
@@ -116,12 +118,15 @@
     </section>
 
     <!-- ( 5 ) OLIMPO -->
-    <section class="cena" id="olimpo" data-cena="olimpo">
+    <!-- a cena é mais alta que a janela e fica presa: nela o cavalo salta, ganha asas e sobe até o céu, e só então o nome aparece -->
+    <section class="cena cena--voo" id="voo" data-cena="olimpo" aria-labelledby="nomeOlimpo">
       <div class="cena__texto">
-        <p class="rotulo">( OLIMPO )</p>
-        <h2>Uma ficha que vale <strong>uma visita ao haras.</strong></h2>
+        <p class="rotulo">( O ÁLBUM DO SEU HARAS )</p>
+        <h2 id="nomeOlimpo">Olimpo</h2>
+        <p class="cena__sub">Uma ficha que vale uma visita ao haras.</p>
         <p class="cena__lead">No Olimpo, cada animal tem página própria: origem, fotos e a medida da marcha. Você compartilha por link ou QR code.</p>
       </div>
+      <span class="ancora" id="olimpo" aria-hidden="true"></span>
     </section>
   </div>
 

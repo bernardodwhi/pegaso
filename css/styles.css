@@ -27,6 +27,9 @@ a { color: inherit; }
 .salto { position: absolute; left: -999px; top: 8px; z-index: 9; background: var(--cartao); padding: 8px 14px; }
 .salto:focus { left: 8px; }
 
+/* ---- o céu do Olimpo: atrás de tudo, só enquanto a cena presa do Olimpo passa ---- */
+.ceu { display: none; position: fixed; left: 0; top: 0; width: 100%; height: var(--palco); z-index: 0; pointer-events: none; }
+.veu canvas { display: none; }
 /* ---- o palco: cobre a janela, por cima do texto, e é transparente fora do desenho ---- */
 .palco { position: fixed; left: 0; right: 0; top: 0; height: var(--palco); z-index: 3; pointer-events: none; will-change: transform; }
 .palco canvas { position: absolute; inset: 0; width: 100%; height: 100%; display: block; }
@@ -40,6 +43,10 @@ a { color: inherit; }
   padding: 14px var(--margem) 22px;
   background: linear-gradient(var(--fundo) 64%, rgba(11, 13, 16, 0));
 }
+/* com o céu atrás, o topo perde o fundo escuro */
+.topo::before { content: ""; position: absolute; inset: 0; z-index: -1; background: linear-gradient(rgba(14, 18, 38, .5), rgba(14, 18, 38, 0)); opacity: 0; transition: opacity .4s; }
+.com-ceu .topo { background: none; }
+.com-ceu .topo::before { opacity: 1; }
 .topo__marca { display: flex; align-items: center; gap: 10px; text-decoration: none; font-size: 13px; letter-spacing: .22em; color: var(--texto); }
 .topo__marca svg { width: 22px; height: 22px; color: var(--champanhe); }
 .topo__nav { display: flex; align-items: center; gap: clamp(14px, 2.4vw, 34px); font-size: 12px; letter-spacing: .14em; }
@@ -81,6 +88,20 @@ h1 strong, h2 strong { font-weight: 600; display: block; }
 .cena--fecho { display: block; min-height: 250vh; }
 .cena--fecho .cena__texto { position: sticky; top: 30vh; }
 @supports (height: 1svh) { .cena--fecho { min-height: 250svh; } .cena--fecho .cena__texto { top: 30svh; } }
+
+/* a cena do Olimpo também é mais alta que a janela e fica presa: enquanto ela passa, o cavalo salta, ganha asas e sobe,
+   a página atravessa as nuvens e o céu de entardecer toma a tela. O nome só aparece com o céu no lugar. */
+.cena--voo { display: block; position: relative; min-height: 300vh; }
+.cena--voo .cena__texto { position: sticky; top: 24vh; text-shadow: 0 1px 22px rgba(10, 12, 26, .6); }
+@supports (height: 1svh) { .cena--voo { min-height: 300svh; } .cena--voo .cena__texto { top: 24svh; } }
+.cena--voo .cena__texto > * { opacity: var(--a3, 1); transform: translate3d(0, calc((1 - var(--a3, 1)) * 16px), 0); }
+.cena--voo .cena__texto > .rotulo { opacity: var(--a1, 1); transform: translate3d(0, calc((1 - var(--a1, 1)) * 16px), 0); color: var(--champanhe); }
+.cena--voo .cena__texto > h2 { opacity: var(--a1, 1); transform: translate3d(0, calc((1 - var(--a1, 1)) * 26px), 0); font-size: clamp(84px, 11.5vw, 200px); font-weight: 500; line-height: .88; letter-spacing: -.015em; margin: 0 0 .16em -.04em; }
+.cena--voo .cena__texto > .cena__sub { opacity: var(--a2, 1); transform: translate3d(0, calc((1 - var(--a2, 1)) * 16px), 0); }
+.cena__sub { margin: 0 0 .6em; font-family: var(--serifa); font-size: clamp(24px, 1.5vw + 14px, 38px); line-height: 1.12; max-width: 14em; text-wrap: balance; }
+.cena--voo .cena__lead { color: rgba(242, 237, 228, .92); margin-bottom: 0; }
+.ancora { position: absolute; left: 0; bottom: 100vh; width: 1px; height: 1px; pointer-events: none; }
+@supports (height: 1svh) { .ancora { bottom: 100svh; } }
 
 /* ---- a passada, quadro a quadro: o estado, o contador e os controles ---- */
 .quadros { margin-top: 1.6em; padding-top: 1.1em; border-top: 1px solid var(--linha); max-width: 33em; }
@@ -147,6 +168,10 @@ h1 strong, h2 strong { font-weight: 600; display: block; }
   @supports (height: 1svh) { :root { --faixa: 36svh; } }
   .veu { display: block; position: fixed; z-index: 2; left: 0; right: 0; bottom: 0; height: var(--faixa); pointer-events: none; background: var(--fundo); will-change: transform; }
   .veu::before { content: ""; position: absolute; left: 0; right: 0; bottom: 100%; height: 48px; background: linear-gradient(rgba(11, 13, 16, 0), rgba(11, 13, 16, .86) 70%, var(--fundo)); }
+  /* com o céu atrás, a faixa repete o céu, com a mesma borda macia no alto */
+  .veu--ceu { background: none; }
+  .veu--ceu::before { display: none; }
+  .veu--ceu canvas { display: block; position: absolute; left: 0; bottom: 0; width: 100%; height: calc(100% + 48px); -webkit-mask-image: linear-gradient(transparent, #000 48px); mask-image: linear-gradient(transparent, #000 48px); }
   .corrida { display: block; min-height: 0; padding: clamp(44px, 9vw, 84px) 0; border-top: 1px solid var(--linha); }
   .corrida .miolo { width: min(100% - 2 * var(--margem), 1180px); margin: 0 auto; }
   /* cada cena tem a altura da janela: o texto no alto, a faixa do cavalo embaixo */
@@ -155,7 +180,12 @@ h1 strong, h2 strong { font-weight: 600; display: block; }
   /* no fecho o texto fica preso no alto enquanto a cena passa; o raio e a constelação ficam entre ele e o chão */
   .cena--fecho { min-height: 250vh; padding-bottom: calc(var(--faixa) + 44px); }
   .cena--fecho .cena__texto { top: calc(58px + clamp(18px, 4vh, 64px)); }
-  @supports (height: 1svh) { .cena { min-height: 100svh; } .cena--fecho { min-height: 250svh; } }
+  /* na cena do voo o cavalo fica no alto e o texto, na metade de baixo da tela; a faixa do pé sai enquanto ela está presa */
+  .cena--voo { min-height: 300vh; padding-bottom: 5vh; }
+  .cena--voo .cena__texto { top: 47vh; }
+  .cena--voo .cena__texto > h2 { font-size: min(23vw, 15vh); }
+  #ficha { padding-top: max(clamp(44px, 9vw, 84px), 20vh); border-top: 0; }
+  @supports (height: 1svh) { .cena { min-height: 100svh; } .cena--fecho { min-height: 250svh; } .cena--voo { min-height: 300svh; padding-bottom: 5svh; } .cena--voo .cena__texto { top: 47svh; } .cena--voo .cena__texto > h2 { font-size: min(23vw, 15svh); } #ficha { padding-top: max(clamp(44px, 9vw, 84px), 20svh); } }
   #passada .quadros { max-width: none; }
   .cena__texto { width: auto; }
   h1, h2 { font-size: clamp(30px, 5.2vw + 8px, 60px); }
@@ -173,6 +203,7 @@ h1 strong, h2 strong { font-weight: 600; display: block; }
   .cena { padding-top: calc(clamp(64px, 8vw, 84px) + clamp(18px, 3vh, 48px)); }
   .cena--fecho .cena__texto { top: calc(clamp(64px, 8vw, 84px) + clamp(18px, 3vh, 48px)); }
   .cena__lead, .cena__corpo { max-width: 34em; }
+  .cena__sub { font-size: clamp(34px, 5.4vw, 54px); }
   /* a cena da passada é a mais longa: margens mais curtas, para caber inteira acima da faixa */
   #passada { padding-top: calc(clamp(64px, 8vw, 84px) + 14px); padding-bottom: calc(var(--faixa) + 26px); }
   #passada .rotulo { margin-bottom: .9em; }
