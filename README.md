@@ -70,8 +70,9 @@ triângulo do tríplice apoio. Na tela, o cavalo tem cerca de um terço da altur
 
 Rolar faz o cavalo marchar; parar de rolar o detém no quadro em que está, depois de
 um embalo curto. Uma passada pede 20% da altura da janela em rolagem, entre 240 e
-320 px, e a cadência não passa de 2,6 passadas por segundo (limite do desenho, não
-medida). Ele anda
+320 px. Nada do que foi rolado se perde: em rolagem muito rápida a cadência sobe até
+5 passadas por segundo (limite do desenho, não medida) e o resto é pago logo depois
+de a rolagem parar. Ele anda
 sobre uma única linha de terra, com marcas que passam para trás. Cada casco em apoio
 acende e o casco no ar apaga; com três no chão, um triângulo de luz liga os três.
 Com os controles da passada à vista, o ciclo desacelera e para num tríplice apoio.

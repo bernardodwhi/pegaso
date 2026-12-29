@@ -173,7 +173,7 @@ function esqueleto(E, p) {
 export function criar(op = {}) {
   // o corpo não leva mais pontos (nCorpo fica para provas). Fios: [quantos, pontos em cada um]. Penas: pontos por linha.
   const nCorpo = op.nCorpo ?? 0, nSela = 0, nPele = nCorpo;
-  const FIOS = { crina: [96, 8], topete: [14, 5], cauda: [34, 12], ...(op.fios || {}) }, PP = op.passosPena ?? 9;
+  const FIOS = { crina: [64, 8], topete: [12, 5], cauda: [34, 12], ...(op.fios || {}) }, PP = op.passosPena ?? 9;
   const nCrina = FIOS.crina[0] * FIOS.crina[1], nTopete = FIOS.topete[0] * FIOS.topete[1], nCauda = FIOS.cauda[0] * FIOS.cauda[1];
   const rnd = sorteio(op.semente ?? 20261229);
   const m = construir(), idx = m.idx, nT = idx.length / 3;
@@ -267,7 +267,7 @@ export function criar(op = {}) {
   const linhas = [], faixas = {};
   const fio = ([nF, passos], tipo, raizes) => {
     for (let j = 0; j < nF; j++) {
-      const f = rnd() * (raizes - 1), kq = Math.max(0, Math.min(raizes - 2, Math.floor(f))), lado = rnd() * 2 - 1, larg = rnd() * 2 - 1, s = rnd(), l = (tipo === 2 ? 0.26 : 0.42) + rnd() * 0.4;
+      const f = rnd() * (raizes - 1), kq = Math.max(0, Math.min(raizes - 2, Math.floor(f))), lado = rnd() * 2 - 1, larg = rnd() * 2 - 1, s = rnd(), l = (tipo === 2 ? 0.26 : 0.3) + rnd() * 0.36;
       for (let k = 0; k < passos; k++, i++) {
         const r = k / (passos - 1);
         E.tri[i] = kq; E.b0[i] = raizes > 1 ? f - kq : 0; E.ex[i] = r; E.ey[i] = lado; E.b1[i] = larg; E.sem[i] = s; E.tipo[i] = tipo; E.tam[i] = 1;
@@ -276,8 +276,10 @@ export function criar(op = {}) {
       }
     }
   };
-  fio(FIOS.crina, 1, NC); fio(FIOS.topete, 4, NTp); fio(FIOS.cauda, 2, 1);
-  faixas.fios = [0, linhas.length];
+  fio(FIOS.crina, 1, NC); fio(FIOS.topete, 4, NTp);
+  faixas.crina = [0, linhas.length];   // crina e topete: desenhados por cima do pescoço, do lado que a câmera vê
+  fio(FIOS.cauda, 2, 1);
+  faixas.cauda = [faixas.crina[1], linhas.length];
   for (const lado of [1, -1]) {
     const ini = linhas.length;
     penas.forEach((p, j) => {

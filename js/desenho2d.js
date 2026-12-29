@@ -67,6 +67,6 @@ export function desenhar(ctx, E, cam) {
       ctx.strokeStyle = dourado ? CHAMP : TRACO + '0.92)'; ctx.lineWidth = 1.15; ctx.stroke();
     }
   }
-  fios('fios', 1);
+  fios('cauda', 1); fios('crina', 1);
   fios(perto === '+' ? 'asaE' : 'asaD', 1);
 }

@@ -57,6 +57,32 @@ function loft(raw, o = {}) {
     for (let q = 0; q < 3; q++) anel(mais(s1.p, f1.T, R1 * capO[q]), f1.N, f1.B, s1, capS[q], s1.p);
     a1 = ponta(mais(s1.p, f1.T, R1 * .5), s1.p);
   } else a1 = ponta(S[n].p, S[n].p);
+  // Onde o caminho dobra para cima (do dorso para o pescoço), os anéis inclinam e os seus topos se amontoam no lado
+  // de dentro da curva: o contorno ganha um degrau. Aqui os topos amontoados são redistribuídos numa curva suave
+  // entre o último anel folgado antes do monte e o primeiro depois dele. Só no lado de cima, e só entre de e ate (x).
+  if (o.desdobra) {
+    const { de, ate } = o.desdobra, C = (r) => { const q = aneis[r] * 3; return [eixo[q], eixo[q + 1], eixo[q + 2]]; };
+    const P = (r, j) => { const q = (aneis[r] + j) * 3; return [pos[q], pos[q + 1], pos[q + 2]]; };
+    for (let j = 0; j < seg; j++) {
+      if (Math.cos(j / seg * Math.PI * 2) <= 0.05) continue;
+      const aperta = (r) => {
+        const a = C(r), t = sub(C(r + 1), a), l = Math.hypot(t[0], t[1], t[2]); if (l < 1e-6 || a[0] < de || a[0] > ate) return false;
+        const d = sub(P(r + 1, j), P(r, j)); return (d[0] * t[0] + d[1] * t[1] + d[2] * t[2]) / l < 0.5 * l;
+      };
+      for (let r = 1; r < aneis.length - 2; r++) {
+        if (!aperta(r)) continue;
+        let fim = r; while (fim < aneis.length - 3 && aperta(fim + 1)) fim++;
+        const folga = Math.ceil((fim - r + 1) / 3); let i0 = Math.max(1, r - folga); const i1 = Math.min(aneis.length - 2, fim + 1 + folga);
+        while (i0 < r && P(i0, j)[0] < de) i0++;
+        const A = P(i0, j), B = P(i1, j), corda = Math.hypot(B[0] - A[0], B[1] - A[1], B[2] - A[2]), ta = unit(sub(A, P(i0 - 1, j))), tb = unit(sub(P(i1 + 1, j), B));
+        for (let q = i0 + 1; q < i1; q++) {
+          const t = (q - i0) / (i1 - i0), t2 = t * t, t3 = t2 * t, q3 = (aneis[q] + j) * 3;
+          for (let k = 0; k < 3; k++) pos[q3 + k] = (2 * t3 - 3 * t2 + 1) * A[k] + (t3 - 2 * t2 + t) * corda * ta[k] + (3 * t2 - 2 * t3) * B[k] + (t3 - t2) * corda * tb[k];
+        }
+        r = i1;
+      }
+    }
+  }
   for (let r = 0; r < aneis.length - 1; r++) { const A = aneis[r], Bq = aneis[r + 1]; for (let j = 0; j < seg; j++) { const j2 = (j + 1) % seg; idx.push(A + j, Bq + j, A + j2, A + j2, Bq + j, Bq + j2); } }
   const pri = aneis[0], ult = aneis[aneis.length - 1];
   for (let j = 0; j < seg; j++) { const j2 = (j + 1) % seg; idx.push(a0, pri + j, pri + j2); idx.push(a1, ult + j2, ult + j); }
@@ -138,7 +164,7 @@ export function construir() {
       for (let t = 0; t < g.idx.length; t += 3) { idx.push(base + g.idx[t], base + g.idx[vira ? t + 2 : t + 1], base + g.idx[vira ? t + 1 : t + 2]); dens.push(densidade); parte.push(nome); }
     }
   };
-  junta(loft(TRONCO_S, { n: 78, seg: 28, e: .84, smooth: 9 }), (c) => pesoEixo(c[0]), 1, false, 'tronco');
+  junta(loft(TRONCO_S, { n: 78, seg: 28, e: .84, smooth: 9, desdobra: { de: 98, ate: 150 } }), (c) => pesoEixo(c[0]), 1, false, 'tronco');
   junta(loft(CABECA_S, { n: 40, seg: 24, e: .86 }), () => [OSSO.CABECA, OSSO.CABECA, 0], 2.1, false, 'cabeca');
   { // orelha: cone achatado, inclinado para a frente e de leve para dentro
     const ry = .5, rz = -.16, rx = .07, c1 = Math.cos(ry), s1 = Math.sin(ry), c2 = Math.cos(rz), s2 = Math.sin(rz), c3 = Math.cos(rx), s3 = Math.sin(rx);

@@ -167,18 +167,21 @@ function camara(c, t) {
     cotas: suave(limite((medida - 0.86) / 0.14)), apoio: suave(limite((apoio - 0.55) / 0.45)), foco: foco(),
   };
 }
-/* A rolagem conduz a passada: o que foi rolado vira passada a pagar. Ela é paga em cadência de marcha, nunca mais
-   rápido que RITMO passadas por segundo, e o que sobra no saldo é o embalo: rolagem parada, ele ainda anda um resto e
-   para no quadro em que estiver. Com os controles à vista a rolagem perde força e o ciclo assenta no quadro
+/* A rolagem conduz a passada: o que foi rolado vira passada a pagar, e nada do que foi rolado se perde até TETO
+   passadas de saldo (um salto de âncora não vira uma corrida). Em rolagem comum a passada sai na hora; em rolagem
+   muito rápida a cadência sobe até RITMO passadas por segundo e o resto do saldo é o embalo: rolagem parada, ele
+   ainda anda o que falta e para no quadro em que estiver. Com os controles à vista a rolagem perde força e o ciclo assenta no quadro
    escolhido, que de início é um tríplice apoio; com «ver em movimento», ali ele corre sozinho, devagar.
    andado: o chão percorrido, em cm. */
-const RITMO = 2.6, TETO = 0.9;
+const RITMO = 5, TETO = 4;
 let fasePassada = faseDoQuadro(QUADRO_TRIPLICE), tAntes = null, yAntes = scrollY, saldo = 0, andado = 0;
 const pxPorPassada = () => limite(innerHeight * 0.2, 240, 320);
 function pose(c, t) {
   const A = CENAS[c.i], B = CENAS[c.i + 1], k = suave(c.k), sv = (a, b) => suave(limite((c.k - a) / (b - a)));
   const p = {};
   for (const n in A.pose) p[n] = mistura(A.pose[n], B.pose[n], k);
+  // antes de ser medido ele marcha inteiro até a cena chegar, e só então para
+  if (B.pose.passo < A.pose.passo && !(B.pose.salto > A.pose.salto)) p.passo = A.pose.passo * (1 - sv(0.5, 0.92));
   // o salto: ele para, recolhe, impulsiona e sai do chão; as asas aparecem no impulso e abrem no ar
   if (B.pose.salto > A.pose.salto) {
     p.passo = A.pose.passo * (1 - sv(0, 0.16)); p.cascos = A.pose.cascos * (1 - sv(0.08, 0.24)); p.salto = limite((c.k - 0.16) / 0.7);
@@ -189,7 +192,7 @@ function pose(c, t) {
   const dt = tAntes == null ? 0 : limite(t - tAntes, 0, 0.1); tAntes = t;
   const y = scrollY, rolado = Math.abs(y - yAntes); yAntes = y;
   saldo = Math.min(TETO, saldo + rolado / pxPorPassada());
-  const paga = Math.min(saldo, Math.min(RITMO, saldo * 7 + 0.25) * dt); saldo -= paga;
+  const paga = Math.min(saldo, Math.min(RITMO, saldo * 8 + 0.25) * dt); saldo -= paga;
   let d = paga * (1 - f);
   if (f > 0) {
     if (passada.pausa) { let e = faseDoQuadro(passada.k) - fasePassada; e -= Math.round(e); d += e * Math.min(1, dt * 6) * f; }
@@ -344,7 +347,7 @@ function desenharCotas(cam) {
 /* ---- WebGL ----
    1. A malha do corpo, opaca, na cor do fundo: esconde o que passa por trás do animal. O traço nasce nela mesma,
       onde a superfície vira de lado para quem olha (o contorno), com largura constante na tela.
-   2. Os fios (crina, topete, cauda e penas), em linhas, atrás da profundidade do corpo. */
+   2. Os fios (crina, topete, cauda e penas), em linhas. */
 const FUNDO = [11 / 255, 13 / 255, 16 / 255], TRACO = [0.90, 0.875, 0.83], OURO_GL = [0.79, 0.64, 0.2], CHAMP_GL = [0.96, 0.86, 0.6];
 const PROJ = `
 uniform mat3 uR; uniform vec3 uAlvo; uniform vec2 uCentro, uRes, uNF; uniform float uS, uD;
@@ -464,7 +467,11 @@ function quadro(t, comPose) {
     gl.disableVertexAttribArray(2); gl.disableVertexAttribArray(3);
     atr(0, B.pos, 3, E.pos); atr(1, B.luz, 1, E.luz);
     proj(fio.U); gl.uniform1f(fio.U.uAlfa, 0.8);
-    gl.bindBuffer(gl.ELEMENT_ARRAY_BUFFER, B.lin); gl.drawElements(gl.LINES, E.linhas.length, gl.UNSIGNED_SHORT, 0);
+    gl.bindBuffer(gl.ELEMENT_ARRAY_BUFFER, B.lin);
+    // a cauda e as penas ficam atrás do que o corpo esconde; a crina e o topete caem do lado da câmera, por cima do pescoço
+    const [c0, c1] = E.faixas.crina, resto = E.linhas.length - c1;
+    gl.drawElements(gl.LINES, resto, gl.UNSIGNED_SHORT, c1 * 2);
+    gl.disable(gl.DEPTH_TEST); gl.drawElements(gl.LINES, c1 - c0, gl.UNSIGNED_SHORT, c0 * 2); gl.enable(gl.DEPTH_TEST);
   } else {
     ctx2d.setTransform(dpr, 0, 0, dpr, 0, 0); ctx2d.clearRect(0, 0, PW, PH);
     desenhar(ctx2d, E, cam);
