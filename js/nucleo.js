@@ -115,7 +115,10 @@ function alcance(P, alvo, v1, comp, sinal) {
    O antebraço vai à frente, a canela dobra para baixo e para trás, o casco fecha. Uma perna um pouco mais alta que a outra. */
 /* O salto: quanto o corpo inclina (graus, em cada tempo), avança e sobe (cm), quanto a garupa baixa no recolher,
    quanto os posteriores ficam para trás no ar e quanto a pinça aponta para baixo. */
-const SALTO = { inclina: [5, 14, -2], avanca: [20, 10], sobe: [7, 36], agacha: 16, atras: 34, ponta: 30 };
+const SALTO = { inclina: [4, 12, 2], avanca: [24, 10], sobe: [10, 36], agacha: 25, atras: 34, ponta: 30 };
+/* No ar, os posteriores não ficam pendurados: seguem para trás e recolhem, com o jarrete dobrado. Onde fica a pinça de
+   cada um em relação ao quadril (cm), quanto o jarrete fecha e quanto a pinça aponta para trás (graus). */
+const NO_AR = [{ pe: [-90, -40], dobra: 58, ponta: 58 }, { pe: [-74, -54], dobra: 46, ponta: 50 }];
 const RECOLHE = [[-6, 52, -92, -128], [-1, 65, -76, -112]];
 /* A corrida (galope), só na chegada do Olimpo: quatro batidas e um tempo de suspensão. É desenho, não medida.
    apoio: fração da passada em que cada casco fica no chão; fases: quando cada um pousa (os dois posteriores, depois
@@ -130,13 +133,14 @@ function esqueleto(E, p) {
   // dianteiras dobram) e sai do chão, com os posteriores estendidos para trás
   const sa = suave(limite(sl / 0.32)), sb = suave(limite((sl - 0.28) / 0.34)), sc = suave(limite((sl - 0.58) / 0.42));
   const agacha = sa * (1 - sb), rf = suave(limite((sl - 0.24) / 0.3)), paira = sc * Math.sin((p.tempo || 0) * 1.25);
+  const noAr = suave(limite((sl - 0.66) / 0.34)), sobeAng = (p.empina || 0) * 5;   // empina: o corpo aponta para cima enquanto ele sobe
   const poe = (b, pai, giro) => {
     th[b] = th[pai] + giro; const c = Math.cos(th[pai]), s = Math.sin(th[pai]), x = PIVO[b][0] - PIVO[pai][0], y = PIVO[b][1] - PIVO[pai][1];
     ox[b] = ox[pai] + x * c - y * s; oy[b] = oy[pai] + x * s + y * c;
   };
   // o eixo: pelve, tronco, pescoço, cabeça
   const tg = fase * TAU, vai = g * gl * (1 - sc);   // a corrida some quando ele sai do chão
-  th[OSSO.PELVE] = (SALTO.inclina[0] * sa + SALTO.inclina[1] * sb + SALTO.inclina[2] * sc + g * mg * 0.5 * Math.sin(t4 + 0.4) + vai * GALOPE.balanco * Math.cos(tg - 0.3)) * grau;
+  th[OSSO.PELVE] = (SALTO.inclina[0] * sa + SALTO.inclina[1] * sb * (1 - 0.55 * sc) + SALTO.inclina[2] * sc + sobeAng + g * mg * 0.5 * Math.sin(t4 + 0.4) + vai * GALOPE.balanco * Math.cos(tg - 0.3)) * grau;
   ox[OSSO.PELVE] = J.quadril[0] - 5 * agacha + SALTO.avanca[0] * sb + SALTO.avanca[1] * sc;
   oy[OSSO.PELVE] = J.quadril[1] - SALTO.agacha * agacha + SALTO.sobe[0] * sb + SALTO.sobe[1] * sc + 1.8 * paira - g * MARCHA.assenta + g * mg * 0.7 * Math.sin(t4 + 1.2) + vai * (GALOPE.sobe * Math.cos(tg - 5.3) - GALOPE.baixa);
   poe(OSSO.TRONCO, OSSO.PELVE, (2 * sa + 2 * sb) * grau);
@@ -177,9 +181,15 @@ function esqueleto(E, p) {
         const digG = (-26 * saiG - 36 * Math.sin(Math.PI * Math.pow(sG, 0.7)) * arG) * grau * g, dobraG = GALOPE.dobraP * grau * Math.sin(Math.PI * Math.pow(sG, 0.9)) * arG * g;
         av = mistura(av, avG + 4, gl); alt = mistura(alt, altG, gl); dig = mistura(dig, digG, gl); dobra = mistura(dobra, dobraG, gl); if (gl > 0.5) ar = arG;
       }
-      dig -= SALTO.ponta * sc * grau; dobra += 14 * agacha * grau;
-      const pinca = [J.soloP[0] + 5 + av + sa * (lado ? -5 : 7) - SALTO.atras * sc + PINCA, J.soloP[1] + alt], q4 = gira([P4[0] + PINCA, P4[1]], dig), bol = [pinca[0] - q4[0], pinca[1] - q4[1]];
-      const P = [ox[OSSO.PELVE], oy[OSSO.PELVE]], comp = [P2[0] + gira(P3, dobra)[0], P2[1] + gira(P3, dobra)[1]];
+      const NA = NO_AR[lado], bate = noAr * 3 * Math.sin((p.tempo || 0) * 1.25 + lado * 1.9);
+      dig -= SALTO.ponta * sc * (1 - noAr) * grau; dobra += 22 * agacha * grau;
+      dig = mistura(dig, -NA.ponta * grau, noAr); dobra = mistura(dobra, NA.dobra * grau, noAr);
+      const P = [ox[OSSO.PELVE], oy[OSSO.PELVE]], cP = Math.cos(th[OSSO.PELVE]), sP = Math.sin(th[OSSO.PELVE]);
+      const chao2 = [J.soloP[0] + 5 + av + sa * (lado ? -5 : 7) - SALTO.atras * sc + PINCA, J.soloP[1] + alt];
+      // no ar o pé acompanha o corpo: a posição dele gira com a pelve
+      const ar2 = [P[0] + NA.pe[0] * cP - (NA.pe[1] + bate) * sP, P[1] + NA.pe[0] * sP + (NA.pe[1] + bate) * cP];
+      const pinca = [mistura(chao2[0], ar2[0], noAr), mistura(chao2[1], ar2[1], noAr)], q4 = gira([P4[0] + PINCA, P4[1]], dig), bol = [pinca[0] - q4[0], pinca[1] - q4[1]];
+      const comp = [P2[0] + gira(P3, dobra)[0], P2[1] + gira(P3, dobra)[1]];
       const [a1, a2] = alcance(P, bol, P1, comp, 1), b0 = OSSO.P_COXA + lado * LADO2;
       cadeia(b0, P, [a1, a2, a2 + dobra, dig], P1, P2, P3);
       const q = gira(P4, th[b0 + 3]); E.sola[4 + lado * 2] = ox[b0 + 3] + q[0]; E.sola[5 + lado * 2] = oy[b0 + 3] + q[1]; E.voo[2 + lado] = sc > 0.02 ? 1 : ar;
@@ -364,13 +374,14 @@ export function posar(E, p) {
   // qualquer que seja a inclinação do corpo, e balançam com a marcha.
   const cT = Math.cos(th[OSSO.CABECA]), sT = Math.sin(th[OSSO.CABECA]);
   const nFio = E.nCrina + E.nTopete + E.nCauda, sab = E.vSabugo * 3, garupa = th[OSSO.PELVE];
+  const leva = 0.95 * suave(limite(((p.salto || 0) - 0.45) / 0.55)) + 0.42 * limite(p.galope || 0) * (1 - limite(p.salto || 0));
   for (const fim = i + nFio; i < fim; i++) {
     const tp = tipo[i], r = ex[i], s = sem[i], lado = ey[i], o = i * 3;
     let px, py, pz, nx, ny, nz;
     if (tp === 2) {
       // cauda: o caminho da cauda do Atlas, do sabugo até abaixo do jarrete; engrossa no meio e afina na ponta
       const comp = 0.72 + 0.33 * s, q = catmull(CAUDA_S, r * comp), q0 = CAUDA_S[0];
-      const vai = gira([q[0] - q0[0], q[1] - q0[1]], garupa * (1 - limite(r * 3)) );   // só o sabugo acompanha a garupa
+      const vai = gira([q[0] - q0[0], q[1] - q0[1]], garupa * (1 - limite(r * 3)) - leva * limite(r * 2.2));   // só o sabugo acompanha a garupa; na corrida e no voo a cauda vai para trás
       const gros = (2.2 + 9 * Math.sin(Math.PI * Math.pow(r, 0.8)) * (0.7 + 0.3 * s)) * (0.6 + 0.4 * Math.abs(b1[i]));
       const onda = Math.sin(tempo * 2.6 - r * 3.1 + s * 1.3) * (1.5 + 5 * g) * r * r;
       px = V[sab] + lado * gros * 0.8 + onda; py = V[sab + 1] + vai[1] - Math.abs(b1[i]) * r * 2; pz = V[sab + 2] + vai[0] + b1[i] * gros * 0.55 - g * 5 * r * r;
